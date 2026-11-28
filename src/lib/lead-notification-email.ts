@@ -134,16 +134,16 @@ export async function sendLeadNotificationEmail(lead: LeadNotificationInput) {
     host: smtp.host,
     port: smtp.port,
     secure: smtp.secure,
+    pool: true,
     auth: smtp.auth,
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
     socketTimeout: 20_000,
   });
 
-  await transporter.sendMail({
+  const message = {
     from: { name: smtp.fromName, address: smtp.fromEmail },
-    bcc: recipients,
-    subject: `[ลูกค้าใหม่] ลงทะเบียนรับข้อเสนอพิเศษ - ${projectName}`,
+    subject: `แจ้งเตือนการลงทะเบียนใหม่ | ${projectName}`,
     text: [
       `มีลูกค้าลงทะเบียนรับข้อเสนอพิเศษจากโครงการ ${projectName}`,
       `วันที่ลงทะเบียน: ${submittedAt}`,
@@ -165,7 +165,21 @@ export async function sendLeadNotificationEmail(lead: LeadNotificationInput) {
           </div>
         </div>
       </div>`,
-  });
+  };
 
-  return { sent: true, recipientCount: recipients.length };
+  try {
+    const results = await Promise.allSettled(
+      recipients.map((to) => transporter.sendMail({ ...message, to })),
+    );
+    const recipientCount = results.filter(
+      (result) => result.status === "fulfilled" && result.value.accepted.length > 0,
+    ).length;
+    const failedCount = recipients.length - recipientCount;
+    if (failedCount > 0) {
+      console.warn("SMTP did not accept some lead notifications", { recipientCount, failedCount });
+    }
+    return { sent: recipientCount > 0, recipientCount, failedCount };
+  } finally {
+    transporter.close();
+  }
 }
