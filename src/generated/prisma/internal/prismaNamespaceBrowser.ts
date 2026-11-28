@@ -150,6 +150,7 @@ export const HouseTypeScalarFieldEnum = {
   description_en: 'description_en',
   bedrooms: 'bedrooms',
   bathrooms: 'bathrooms',
+  tour_360_url: 'tour_360_url',
   usable_area_sqm: 'usable_area_sqm',
   starting_price: 'starting_price'
 } as const
@@ -421,7 +422,8 @@ export const HouseTypeOrderByRelevanceFieldEnum = {
   name: 'name',
   name_en: 'name_en',
   description: 'description',
-  description_en: 'description_en'
+  description_en: 'description_en',
+  tour_360_url: 'tour_360_url'
 } as const
 
 export type HouseTypeOrderByRelevanceFieldEnum = (typeof HouseTypeOrderByRelevanceFieldEnum)[keyof typeof HouseTypeOrderByRelevanceFieldEnum]

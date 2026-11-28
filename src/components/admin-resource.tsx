@@ -16,7 +16,7 @@ type Field = {
   name: string;
   label: string;
   hint?: string;
-  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "datetime" | "project" | "password" | "email";
+  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "datetime" | "project" | "password" | "email" | "url";
   options?: [string, string][];
   required?: boolean;
   wide?: boolean;
@@ -93,6 +93,7 @@ const configs: Record<AdminResource, Config> = {
       { name: "bathrooms", label: "ห้องน้ำ", type: "number" },
       { name: "usable_area_sqm", label: "พื้นที่ใช้สอย (ตร.ม.)", type: "number" },
       { name: "starting_price", label: "ราคาเริ่มต้น (บาท)", type: "number" },
+      { name: "tour_360_url", label: "ลิงก์ภาพ 360 องศา", type: "url", wide: true },
       { name: "description", label: "รายละเอียดแบบบ้าน", type: "textarea", wide: true },
       { name: "description_en", label: "รายละเอียดแบบบ้าน (EN)", type: "textarea", wide: true },
     ],

@@ -15,6 +15,7 @@ export type HouseTypeItem = {
   bathrooms: number | string;
   usableArea: number | string;
   imageUrl: string | null;
+  tour360Url: string | null;
   floorplans: FloorplanImage[];
 };
 
@@ -150,7 +151,7 @@ export function HouseTypeCarousel({ items }: { items: HouseTypeItem[] }) {
                   setActive(index);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
+                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
                     event.preventDefault();
                     setActive(index);
                   }
@@ -185,20 +186,34 @@ export function HouseTypeCarousel({ items }: { items: HouseTypeItem[] }) {
                     <h3 className="min-w-0 break-words text-xl font-black leading-snug sm:text-2xl lg:text-4xl">
                       {t({ th: house.name, en: house.nameEn ?? "" })}
                     </h3>
-                    <button
-                      type="button"
-                      disabled={!house.imageUrl && !house.floorplans.length}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        if (!house.imageUrl && !house.floorplans.length) return;
-                        setActive(index);
-                        setFloorplanOpen(true);
-                      }}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand-accent px-4 text-xs font-extrabold tracking-[0.08em] text-brand-primary shadow-lg transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 sm:text-sm"
-                    >
-                      <i className="fa-solid fa-compass-drafting" aria-hidden="true" />
-                      FLOOR PLAN
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={!house.imageUrl && !house.floorplans.length}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (!house.imageUrl && !house.floorplans.length) return;
+                          setActive(index);
+                          setFloorplanOpen(true);
+                        }}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand-accent px-4 text-xs font-extrabold tracking-[0.08em] text-brand-primary shadow-lg transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 sm:text-sm"
+                      >
+                        <i className="fa-solid fa-compass-drafting" aria-hidden="true" />
+                        FLOOR PLAN
+                      </button>
+                      {house.tour360Url && (
+                        <a
+                          href={house.tour360Url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/70 bg-black/30 px-4 text-xs font-extrabold text-white transition hover:bg-white hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent sm:text-sm"
+                        >
+                          <i className="fa-solid fa-street-view" aria-hidden="true" />
+                          {t({ th: "ภาพ 360 องศา", en: "360° Tour" })}
+                        </a>
+                      )}
+                    </div>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-black/25 p-2 text-center text-xs font-semibold backdrop-blur-sm sm:max-w-md">
                     <span>

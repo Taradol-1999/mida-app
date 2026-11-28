@@ -122,6 +122,7 @@ model HouseType {
   description_en  String?  @db.Text
   bedrooms        Int?     @db.UnsignedTinyInt
   bathrooms       Int?     @db.UnsignedTinyInt
+  tour_360_url    String?  @db.Text
   usable_area_sqm Decimal? @db.Decimal(8, 2)
   starting_price  Decimal? @db.Decimal(12, 2)
   project         Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)

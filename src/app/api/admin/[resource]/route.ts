@@ -50,6 +50,12 @@ function nullable(body: Record<string, unknown>, key: string) {
 function numberValue(body: Record<string, unknown>, key: NumericField) {
   return parseNumericInput(body[key], key);
 }
+const houseTourUrlSchema = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(2000)]);
+function houseTourUrl(raw: unknown) {
+  const parsed = houseTourUrlSchema.safeParse(typeof raw === "string" ? raw.trim() : (raw ?? ""));
+  if (!parsed.success) throw new InputFormatError("กรุณากรอกลิงก์ภาพ 360 องศาที่ขึ้นต้นด้วย https:// หรือ http://");
+  return parsed.data || null;
+}
 const userEmailSchema = z.string().trim().max(190).email();
 function boolValue(body: Record<string, unknown>, key: string) {
   return body[key] === true || body[key] === "true" || body[key] === 1;
@@ -133,6 +139,7 @@ async function auditPayload(resource: Resource, id: string): Promise<Prisma.Inpu
           description_en: true,
           bedrooms: true,
           bathrooms: true,
+          tour_360_url: true,
           usable_area_sqm: true,
           starting_price: true,
         },
@@ -528,6 +535,7 @@ export async function POST(request: Request, context: RouteContext) {
             description_en: nullable(body, "description_en"),
             bedrooms: numberValue(body, "bedrooms"),
             bathrooms: numberValue(body, "bathrooms"),
+            tour_360_url: houseTourUrl(body.tour_360_url),
             usable_area_sqm: numberValue(body, "usable_area_sqm"),
             starting_price: numberValue(body, "starting_price"),
           },
@@ -651,8 +659,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   const address = access.resource === "projects" ? projectAddress(body) : null;
   if (access.resource === "projects" && !address)
     return apiError("กรุณากรอกจังหวัดและเขต / อำเภอของโครงการให้ครบ", 400);
-  const oldPayload = await auditPayload(access.resource, id);
   try {
+    const oldPayload = await auditPayload(access.resource, id);
     switch (access.resource) {
       case "projects":
         await prisma.project.update({
@@ -685,6 +693,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         await prisma.houseType.update({
           where: { id },
           data: {
+            ...(Object.hasOwn(body, "tour_360_url") ? { tour_360_url: houseTourUrl(body.tour_360_url) } : {}),
             project_id: value(body, "project_id"),
             name: value(body, "name"),
             name_en: nullable(body, "name_en"),

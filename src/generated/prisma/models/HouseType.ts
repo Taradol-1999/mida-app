@@ -49,6 +49,7 @@ export type HouseTypeMinAggregateOutputType = {
   description_en: string | null
   bedrooms: number | null
   bathrooms: number | null
+  tour_360_url: string | null
   usable_area_sqm: runtime.Decimal | null
   starting_price: runtime.Decimal | null
 }
@@ -62,6 +63,7 @@ export type HouseTypeMaxAggregateOutputType = {
   description_en: string | null
   bedrooms: number | null
   bathrooms: number | null
+  tour_360_url: string | null
   usable_area_sqm: runtime.Decimal | null
   starting_price: runtime.Decimal | null
 }
@@ -75,6 +77,7 @@ export type HouseTypeCountAggregateOutputType = {
   description_en: number
   bedrooms: number
   bathrooms: number
+  tour_360_url: number
   usable_area_sqm: number
   starting_price: number
   _all: number
@@ -104,6 +107,7 @@ export type HouseTypeMinAggregateInputType = {
   description_en?: true
   bedrooms?: true
   bathrooms?: true
+  tour_360_url?: true
   usable_area_sqm?: true
   starting_price?: true
 }
@@ -117,6 +121,7 @@ export type HouseTypeMaxAggregateInputType = {
   description_en?: true
   bedrooms?: true
   bathrooms?: true
+  tour_360_url?: true
   usable_area_sqm?: true
   starting_price?: true
 }
@@ -130,6 +135,7 @@ export type HouseTypeCountAggregateInputType = {
   description_en?: true
   bedrooms?: true
   bathrooms?: true
+  tour_360_url?: true
   usable_area_sqm?: true
   starting_price?: true
   _all?: true
@@ -230,6 +236,7 @@ export type HouseTypeGroupByOutputType = {
   description_en: string | null
   bedrooms: number | null
   bathrooms: number | null
+  tour_360_url: string | null
   usable_area_sqm: runtime.Decimal | null
   starting_price: runtime.Decimal | null
   _count: HouseTypeCountAggregateOutputType | null
@@ -266,6 +273,7 @@ export type HouseTypeWhereInput = {
   description_en?: Prisma.StringNullableFilter<"HouseType"> | string | null
   bedrooms?: Prisma.IntNullableFilter<"HouseType"> | number | null
   bathrooms?: Prisma.IntNullableFilter<"HouseType"> | number | null
+  tour_360_url?: Prisma.StringNullableFilter<"HouseType"> | string | null
   usable_area_sqm?: Prisma.DecimalNullableFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.DecimalNullableFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
@@ -280,6 +288,7 @@ export type HouseTypeOrderByWithRelationInput = {
   description_en?: Prisma.SortOrderInput | Prisma.SortOrder
   bedrooms?: Prisma.SortOrderInput | Prisma.SortOrder
   bathrooms?: Prisma.SortOrderInput | Prisma.SortOrder
+  tour_360_url?: Prisma.SortOrderInput | Prisma.SortOrder
   usable_area_sqm?: Prisma.SortOrderInput | Prisma.SortOrder
   starting_price?: Prisma.SortOrderInput | Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
@@ -298,6 +307,7 @@ export type HouseTypeWhereUniqueInput = Prisma.AtLeast<{
   description_en?: Prisma.StringNullableFilter<"HouseType"> | string | null
   bedrooms?: Prisma.IntNullableFilter<"HouseType"> | number | null
   bathrooms?: Prisma.IntNullableFilter<"HouseType"> | number | null
+  tour_360_url?: Prisma.StringNullableFilter<"HouseType"> | string | null
   usable_area_sqm?: Prisma.DecimalNullableFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.DecimalNullableFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
@@ -312,6 +322,7 @@ export type HouseTypeOrderByWithAggregationInput = {
   description_en?: Prisma.SortOrderInput | Prisma.SortOrder
   bedrooms?: Prisma.SortOrderInput | Prisma.SortOrder
   bathrooms?: Prisma.SortOrderInput | Prisma.SortOrder
+  tour_360_url?: Prisma.SortOrderInput | Prisma.SortOrder
   usable_area_sqm?: Prisma.SortOrderInput | Prisma.SortOrder
   starting_price?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.HouseTypeCountOrderByAggregateInput
@@ -333,6 +344,7 @@ export type HouseTypeScalarWhereWithAggregatesInput = {
   description_en?: Prisma.StringNullableWithAggregatesFilter<"HouseType"> | string | null
   bedrooms?: Prisma.IntNullableWithAggregatesFilter<"HouseType"> | number | null
   bathrooms?: Prisma.IntNullableWithAggregatesFilter<"HouseType"> | number | null
+  tour_360_url?: Prisma.StringNullableWithAggregatesFilter<"HouseType"> | string | null
   usable_area_sqm?: Prisma.DecimalNullableWithAggregatesFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.DecimalNullableWithAggregatesFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -345,6 +357,7 @@ export type HouseTypeCreateInput = {
   description_en?: string | null
   bedrooms?: number | null
   bathrooms?: number | null
+  tour_360_url?: string | null
   usable_area_sqm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   project: Prisma.ProjectCreateNestedOneWithoutHouse_typesInput
@@ -359,6 +372,7 @@ export type HouseTypeUncheckedCreateInput = {
   description_en?: string | null
   bedrooms?: number | null
   bathrooms?: number | null
+  tour_360_url?: string | null
   usable_area_sqm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -371,6 +385,7 @@ export type HouseTypeUpdateInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutHouse_typesNestedInput
@@ -385,6 +400,7 @@ export type HouseTypeUncheckedUpdateInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -398,6 +414,7 @@ export type HouseTypeCreateManyInput = {
   description_en?: string | null
   bedrooms?: number | null
   bathrooms?: number | null
+  tour_360_url?: string | null
   usable_area_sqm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -410,6 +427,7 @@ export type HouseTypeUpdateManyMutationInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -423,6 +441,7 @@ export type HouseTypeUncheckedUpdateManyInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -452,6 +471,7 @@ export type HouseTypeCountOrderByAggregateInput = {
   description_en?: Prisma.SortOrder
   bedrooms?: Prisma.SortOrder
   bathrooms?: Prisma.SortOrder
+  tour_360_url?: Prisma.SortOrder
   usable_area_sqm?: Prisma.SortOrder
   starting_price?: Prisma.SortOrder
 }
@@ -472,6 +492,7 @@ export type HouseTypeMaxOrderByAggregateInput = {
   description_en?: Prisma.SortOrder
   bedrooms?: Prisma.SortOrder
   bathrooms?: Prisma.SortOrder
+  tour_360_url?: Prisma.SortOrder
   usable_area_sqm?: Prisma.SortOrder
   starting_price?: Prisma.SortOrder
 }
@@ -485,6 +506,7 @@ export type HouseTypeMinOrderByAggregateInput = {
   description_en?: Prisma.SortOrder
   bedrooms?: Prisma.SortOrder
   bathrooms?: Prisma.SortOrder
+  tour_360_url?: Prisma.SortOrder
   usable_area_sqm?: Prisma.SortOrder
   starting_price?: Prisma.SortOrder
 }
@@ -554,6 +576,7 @@ export type HouseTypeCreateWithoutProjectInput = {
   description_en?: string | null
   bedrooms?: number | null
   bathrooms?: number | null
+  tour_360_url?: string | null
   usable_area_sqm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -566,6 +589,7 @@ export type HouseTypeUncheckedCreateWithoutProjectInput = {
   description_en?: string | null
   bedrooms?: number | null
   bathrooms?: number | null
+  tour_360_url?: string | null
   usable_area_sqm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -608,6 +632,7 @@ export type HouseTypeScalarWhereInput = {
   description_en?: Prisma.StringNullableFilter<"HouseType"> | string | null
   bedrooms?: Prisma.IntNullableFilter<"HouseType"> | number | null
   bathrooms?: Prisma.IntNullableFilter<"HouseType"> | number | null
+  tour_360_url?: Prisma.StringNullableFilter<"HouseType"> | string | null
   usable_area_sqm?: Prisma.DecimalNullableFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.DecimalNullableFilter<"HouseType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -620,6 +645,7 @@ export type HouseTypeCreateManyProjectInput = {
   description_en?: string | null
   bedrooms?: number | null
   bathrooms?: number | null
+  tour_360_url?: string | null
   usable_area_sqm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -632,6 +658,7 @@ export type HouseTypeUpdateWithoutProjectInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -644,6 +671,7 @@ export type HouseTypeUncheckedUpdateWithoutProjectInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -656,6 +684,7 @@ export type HouseTypeUncheckedUpdateManyWithoutProjectInput = {
   description_en?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tour_360_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usable_area_sqm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -671,6 +700,7 @@ export type HouseTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   description_en?: boolean
   bedrooms?: boolean
   bathrooms?: boolean
+  tour_360_url?: boolean
   usable_area_sqm?: boolean
   starting_price?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -687,11 +717,12 @@ export type HouseTypeSelectScalar = {
   description_en?: boolean
   bedrooms?: boolean
   bathrooms?: boolean
+  tour_360_url?: boolean
   usable_area_sqm?: boolean
   starting_price?: boolean
 }
 
-export type HouseTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "project_id" | "name" | "name_en" | "description" | "description_en" | "bedrooms" | "bathrooms" | "usable_area_sqm" | "starting_price", ExtArgs["result"]["houseType"]>
+export type HouseTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "project_id" | "name" | "name_en" | "description" | "description_en" | "bedrooms" | "bathrooms" | "tour_360_url" | "usable_area_sqm" | "starting_price", ExtArgs["result"]["houseType"]>
 export type HouseTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
@@ -710,6 +741,7 @@ export type $HouseTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     description_en: string | null
     bedrooms: number | null
     bathrooms: number | null
+    tour_360_url: string | null
     usable_area_sqm: runtime.Decimal | null
     starting_price: runtime.Decimal | null
   }, ExtArgs["result"]["houseType"]>
@@ -1090,6 +1122,7 @@ export interface HouseTypeFieldRefs {
   readonly description_en: Prisma.FieldRef<"HouseType", 'String'>
   readonly bedrooms: Prisma.FieldRef<"HouseType", 'Int'>
   readonly bathrooms: Prisma.FieldRef<"HouseType", 'Int'>
+  readonly tour_360_url: Prisma.FieldRef<"HouseType", 'String'>
   readonly usable_area_sqm: Prisma.FieldRef<"HouseType", 'Decimal'>
   readonly starting_price: Prisma.FieldRef<"HouseType", 'Decimal'>
 }

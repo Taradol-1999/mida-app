@@ -375,6 +375,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     bedrooms: String(house.bedrooms ?? "-"),
     bathrooms: String(house.bathrooms ?? "-"),
     usableArea: String(house.usable_area_sqm ?? "-"),
+    tour360Url: typeof house.tour_360_url === "string" ? house.tour_360_url : null,
     imageUrl: house.image_id
       ? `/api/admin/media?entityType=house-types&entityId=${house.id}&mediaKind=cover&mediaId=${house.image_id}`
       : null,

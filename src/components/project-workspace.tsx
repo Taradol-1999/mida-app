@@ -21,7 +21,7 @@ type Section = "dashboard" | "house-types" | "facilities" | "promotions" | "news
 type Field = {
   key: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "select" | "datetime" | "checkbox" | "email" | "tel";
+  type?: "text" | "number" | "textarea" | "select" | "datetime" | "checkbox" | "email" | "tel" | "url";
   options?: [string, string][];
   required?: boolean;
 };
@@ -59,6 +59,7 @@ const configs: Partial<Record<Section, DataConfig>> = {
       { key: "bathrooms", label: "ห้องน้ำ", type: "number" },
       { key: "usable_area_sqm", label: "พื้นที่ใช้สอย (ตร.ม.)", type: "number" },
       { key: "starting_price", label: "ราคาเริ่มต้น (บาท)", type: "number" },
+      { key: "tour_360_url", label: "ลิงก์ภาพ 360 องศา", type: "url" },
       { key: "description", label: "รายละเอียดแบบบ้าน", type: "textarea" },
       { key: "description_en", label: "รายละเอียดแบบบ้าน (EN)", type: "textarea" },
     ],
@@ -301,17 +302,16 @@ export function ProjectWorkspace({
       }
       return;
     }
-    let response: Response;
-    response = await fetch(`/api/admin/${dataConfig?.resource}`, {
+    const response = await fetch(`/api/admin/${dataConfig?.resource}`, {
       method: editingId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
         editingId ? { ...form, id: editingId, project_id: projectId } : { ...form, project_id: projectId },
       ),
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      setMessage(result.message ?? "บันทึกไม่สำเร็จ");
+    }).catch(() => null);
+    const result = await response?.json().catch(() => null);
+    if (!response?.ok || !result) {
+      setMessage(result?.message ?? "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง");
       setBusy(false);
       return;
     }
