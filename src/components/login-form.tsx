@@ -32,6 +32,7 @@ export function LoginForm() {
           required
           name="email"
           type="email"
+          maxLength={190}
           className="w-full rounded-xl border border-slate-200 p-3 font-normal outline-none focus:border-brand-primary"
           placeholder="admin@mida.local"
         />

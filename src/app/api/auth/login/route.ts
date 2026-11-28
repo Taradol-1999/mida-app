@@ -6,7 +6,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
 import { clearRateLimit, takeRateLimit } from "@/lib/rate-limit";
 
-const schema = z.object({ email: z.string().email(), password: z.string().min(1) });
+const schema = z.object({ email: z.string().trim().max(190).email(), password: z.string().min(1) });
 
 export async function POST(request: Request) {
   const rateLimitKey = `login:${getClientIp(request) ?? "unknown"}`;
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } },
     );
   }
-  const parsed = schema.safeParse(await request.json());
+  const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "กรุณากรอกอีเมลและรหัสผ่านให้ถูกต้อง" }, { status: 400 });
 
   const user = await prisma.user.findFirst({

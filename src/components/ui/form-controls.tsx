@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { numericInputProps, phoneMaxLength, phonePattern } from "@/lib/input-format";
 
 type VariantProps = { variant?: "default" | "plain" };
 
@@ -18,6 +19,9 @@ export function Input({
   // Ignore only that external markup difference; the controlled values still hydrate normally.
   return (
     <input
+      {...(type === "tel" ? { pattern: phonePattern, maxLength: phoneMaxLength } : {})}
+      {...(type === "email" ? { maxLength: 254 } : {})}
+      {...(type === "number" ? numericInputProps(props.name) : {})}
       {...props}
       suppressHydrationWarning
       type={type}

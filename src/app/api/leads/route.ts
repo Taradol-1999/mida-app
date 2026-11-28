@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { leadPhoneRegex } from "@/lib/input-format";
 import { getClientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
 import { leadAgeRanges, leadOccupations } from "@/lib/lead-options";
@@ -10,9 +11,12 @@ const leadSchema = z
   .object({
     firstName: z.string().trim().min(1).max(80),
     lastName: z.string().trim().min(1).max(80),
-    phone: z.string().trim().min(8).max(30),
-    email: z.string().email().optional(),
-    familyMembers: z.coerce.number().int().min(1).max(99).optional(),
+    phone: z.string().regex(leadPhoneRegex),
+    email: z.string().trim().max(190).email().optional(),
+    familyMembers: z
+      .union([z.number(), z.string().trim().regex(/^\d+$/).transform(Number)])
+      .pipe(z.number().int().min(1).max(99))
+      .optional(),
     ageRange: z.enum(leadAgeRanges).optional(),
     occupation: z.enum(leadOccupations),
     province: z.string().trim().min(1).max(120).optional(),
@@ -39,8 +43,11 @@ export async function POST(request: Request) {
       { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } },
     );
   }
-  const parsed = leadSchema.safeParse(await request.json());
-  if (!parsed.success) return NextResponse.json({ message: "กรุณาตรวจสอบข้อมูลที่กรอก" }, { status: 400 });
+  const parsed = leadSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    return NextResponse.json({ message: "กรุณาตรวจสอบข้อมูลที่กรอก", field }, { status: 400 });
+  }
   const value = parsed.data;
   await prisma.lead.create({
     data: {

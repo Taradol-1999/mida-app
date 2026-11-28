@@ -16,7 +16,7 @@ type Field = {
   name: string;
   label: string;
   hint?: string;
-  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "datetime" | "project" | "password";
+  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "datetime" | "project" | "password" | "email";
   options?: [string, string][];
   required?: boolean;
   wide?: boolean;
@@ -224,7 +224,7 @@ const configs: Record<AdminResource, Config> = {
     formTitle: "เพิ่มผู้ใช้งานใหม่",
     fields: [
       { name: "name", label: "ชื่อ-นามสกุล", required: true },
-      { name: "email", label: "อีเมลใช้งาน (Username)", required: true },
+      { name: "email", label: "อีเมลใช้งาน (Username)", type: "email", required: true },
       { name: "password", label: "รหัสผ่าน", hint: "อย่างน้อย 8 ตัวอักษร", type: "password" },
       {
         name: "role",
@@ -509,6 +509,8 @@ export function AdminResourceManager({ resource }: { resource: AdminResource }) 
                 ) : (
                   <Input
                     required={field.required}
+                    name={field.name}
+                    maxLength={field.type === "email" ? 190 : undefined}
                     type={field.type === "datetime" ? "datetime-local" : (field.type ?? "text")}
                     value={String(form[field.name] ?? "")}
                     onChange={(event) => setField(field.name, event.target.value)}

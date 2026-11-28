@@ -21,7 +21,7 @@ type Section = "dashboard" | "house-types" | "facilities" | "promotions" | "news
 type Field = {
   key: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "select" | "datetime" | "checkbox";
+  type?: "text" | "number" | "textarea" | "select" | "datetime" | "checkbox" | "email" | "tel";
   options?: [string, string][];
   required?: boolean;
 };
@@ -146,8 +146,8 @@ const configs: Partial<Record<Section, DataConfig>> = {
 };
 const settingFields: Record<"contact" | "after-sales", Field[]> = {
   contact: [
-    { key: "phone", label: "เบอร์โทรศัพท์โครงการ" },
-    { key: "email", label: "อีเมลโครงการ" },
+    { key: "phone", label: "เบอร์โทรศัพท์โครงการ", type: "tel" },
+    { key: "email", label: "อีเมลโครงการ", type: "email" },
     { key: "facebook_url", label: "ลิงก์ Facebook" },
     { key: "line_url", label: "ลิงก์ LINE / LINE OA" },
     { key: "map_url", label: "Google Maps URL หรือ Embed", type: "text" },
@@ -989,6 +989,8 @@ export function ProjectWorkspace({
                           ) : (
                             <Input
                               required={field.required}
+                              name={field.key}
+                              {...(field.type === "email" ? { maxLength: 190 } : {})}
                               type={field.type === "datetime" ? "datetime-local" : (field.type ?? "text")}
                               value={String(form[field.key] ?? "")}
                               onChange={(event) => setField(field.key, event.target.value)}
@@ -1139,6 +1141,8 @@ export function ProjectWorkspace({
                     ) : (
                       <Input
                         required={field.required}
+                        name={field.key}
+                        {...(field.type === "email" ? { maxLength: 190 } : {})}
                         type={field.type === "datetime" ? "datetime-local" : (field.type ?? "text")}
                         value={String(form[field.key] ?? "")}
                         onChange={(event) =>

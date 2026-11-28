@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isPhoneNumber, phoneMaxLength } from "@/lib/input-format";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordAdminActivity } from "@/lib/admin-activity";
@@ -27,8 +28,8 @@ const schema = z.object({
   phone: z
     .string()
     .trim()
-    .max(30)
-    .regex(/^[0-9+()\s-]*$/),
+    .max(phoneMaxLength)
+    .refine((value) => value === "" || isPhoneNumber(value)),
   email: z.union([z.literal(""), z.string().trim().email().max(254)]),
 });
 const defaults = { line: "", messenger: "", phone: "02 885 5558", email: "" };

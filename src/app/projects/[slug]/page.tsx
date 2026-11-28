@@ -8,6 +8,7 @@ import { LeadRegistrationForm } from "@/components/lead-registration-form";
 import { Input, Select } from "@/components/ui/form-controls";
 import { leadAgeRanges, leadOccupations, occupationEnglish } from "@/lib/lead-options";
 import { T } from "@/components/language-provider";
+import { leadPhoneLength, leadPhonePattern } from "@/lib/input-format";
 import { HomeHeader } from "@/components/home-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FloatingContactWidget } from "@/components/floating-contact-widget";
@@ -782,8 +783,15 @@ function RegistrationField({
         type={type}
         autoComplete={autoComplete}
         required={required}
+        {...(name === "phone" && { inputMode: "numeric", maxLength: leadPhoneLength, pattern: leadPhonePattern })}
+        aria-describedby={name === "phone" ? "registration-phone-hint" : undefined}
         className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-brand-primary"
       />
+      {name === "phone" && (
+        <span id="registration-phone-hint" className="mt-1 block text-xs font-normal text-slate-600">
+          <T th="ตัวเลข 10 หลัก เช่น 0812345678" en="10 digits, e.g. 0812345678" />
+        </span>
+      )}
     </label>
   );
 }

@@ -25,10 +25,12 @@ export function ContactWidgetSettings({
   value,
   onChange,
   scope = "เว็บไซต์ส่วนกลาง",
+  emailMaxLength = 254,
 }: {
   value: ContactWidgetValues;
   onChange: (value: ContactWidgetValues) => void;
   scope?: string;
+  emailMaxLength?: number;
 }) {
   return (
     <fieldset className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
@@ -107,8 +109,6 @@ export function ContactWidgetSettings({
           </span>
           <Input
             type="tel"
-            pattern="[0-9+()\s-]*"
-            maxLength={30}
             value={value.phone}
             onChange={(event) => onChange({ ...value, phone: event.target.value })}
           />
@@ -120,7 +120,7 @@ export function ContactWidgetSettings({
           </span>
           <Input
             type="email"
-            maxLength={254}
+            maxLength={emailMaxLength}
             placeholder="contact@example.com"
             value={value.email}
             onChange={(event) => onChange({ ...value, email: event.target.value })}

@@ -452,6 +452,7 @@ export function ProjectEditor({
               ราคาเริ่มต้น (บาท)
               <Input
                 type="number"
+                name="starting_price"
                 value={form.starting_price ?? ""}
                 onChange={(event) => setField("starting_price", event.target.value)}
               />
@@ -621,7 +622,12 @@ export function ProjectEditor({
           )}
           {isEditMode && (
             <div className="mt-8 border-t border-slate-200 pt-7">
-              <ContactWidgetSettings scope="หน้าโครงการนี้" value={contact} onChange={setContact} />
+              <ContactWidgetSettings
+                scope="หน้าโครงการนี้"
+                value={contact}
+                onChange={setContact}
+                emailMaxLength={190}
+              />
             </div>
           )}
           <AdminFeedback notice={message} />

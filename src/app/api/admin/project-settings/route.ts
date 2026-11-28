@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { InputFormatError, isPhoneNumber, parseNumericInput, phoneMaxLength } from "@/lib/input-format";
 import type { Prisma } from "@/generated/prisma/client";
 import { recordAdminActivity } from "@/lib/admin-activity";
 import { getSession } from "@/lib/auth";
@@ -33,13 +34,6 @@ async function authorise() {
 function nullable(body: Record<string, unknown>, field: string) {
   const value = String(body[field] ?? "").trim();
   return value || null;
-}
-function coordinate(body: Record<string, unknown>, field: "latitude" | "longitude") {
-  const raw = String(body[field] ?? "").trim();
-  if (!raw) return null;
-  const value = Number(raw);
-  const limit = field === "latitude" ? 90 : 180;
-  return Number.isFinite(value) && Math.abs(value) <= limit ? value : undefined;
 }
 function settingsPayload(
   project: { id: string; latitude: unknown; longitude: unknown; settings: unknown },
@@ -98,15 +92,25 @@ export async function PUT(request: Request) {
   if (!submittedFields.length && !hasCoordinates)
     return NextResponse.json({ message: "ไม่พบข้อมูลสำหรับบันทึก" }, { status: 400 });
 
+  const phone = nullable(body, "phone");
+  const email = nullable(body, "email");
+  if (phone && (typeof body.phone !== "string" || phone.length > phoneMaxLength || !isPhoneNumber(phone))) {
+    return NextResponse.json({ message: "กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง" }, { status: 400 });
+  }
+  if (email && !z.string().max(190).email().safeParse(email).success) {
+    return NextResponse.json({ message: "กรุณากรอกอีเมลให้ถูกต้อง" }, { status: 400 });
+  }
+
   const mapCoordinates = body.map_url
     ? await resolveGoogleMapsCoordinates(String(body.map_url)).catch(() => null)
     : null;
-  const latitude = mapCoordinates?.latitude ?? coordinate(body, "latitude");
-  const longitude = mapCoordinates?.longitude ?? coordinate(body, "longitude");
-  if (latitude === undefined || longitude === undefined)
-    return NextResponse.json({ message: "พิกัดแผนที่ไม่ถูกต้อง" }, { status: 400 });
-
   try {
+    const latitude =
+      mapCoordinates?.latitude ??
+      (Object.hasOwn(body, "latitude") ? parseNumericInput(body.latitude, "latitude") : undefined);
+    const longitude =
+      mapCoordinates?.longitude ??
+      (Object.hasOwn(body, "longitude") ? parseNumericInput(body.longitude, "longitude") : undefined);
     const operations: Prisma.PrismaPromise<unknown>[] = [];
     if (submittedFields.length) {
       const settingsData = Object.fromEntries(
@@ -124,12 +128,13 @@ export async function PUT(request: Request) {
       operations.push(
         prisma.project.update({
           where: { id: projectId },
-          data: { latitude: latitude ?? null, longitude: longitude ?? null },
+          data: { ...(latitude !== undefined ? { latitude } : {}), ...(longitude !== undefined ? { longitude } : {}) },
         }),
       );
     }
     await prisma.$transaction(operations);
   } catch (error) {
+    if (error instanceof InputFormatError) return NextResponse.json({ message: error.message }, { status: 400 });
     // Keep the client response safe, while preserving the database error in the server log for diagnosis.
     console.error("Unable to save project settings", { projectId, error });
     return NextResponse.json({ message: "บันทึกข้อมูลไม่สำเร็จ" }, { status: 500 });
@@ -147,7 +152,8 @@ export async function PUT(request: Request) {
       submittedFields.some((field) => ["phone", "email", "facebook_url", "line_url"].includes(field))
         ? "ข้อมูลติดต่อ"
         : "",
-      submittedFields.some((field) => ["map_url", "nearby_places_th", "nearby_places_en"].includes(field)) || hasCoordinates
+      submittedFields.some((field) => ["map_url", "nearby_places_th", "nearby_places_en"].includes(field)) ||
+      hasCoordinates
         ? "แผนที่และสถานที่ใกล้เคียง"
         : "",
       submittedFields.some((field) => field.startsWith("care_")) ? "บริการหลังการขาย" : "",

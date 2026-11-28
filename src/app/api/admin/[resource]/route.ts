@@ -3,6 +3,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { InputFormatError, parseNumericInput, type NumericField } from "@/lib/input-format";
 import type { LeadStatus, NewsCategory, Prisma, ProjectStatus, PropertyType } from "@/generated/prisma/client";
 import { recordAdminActivity } from "@/lib/admin-activity";
 import { isUserRole } from "@/lib/user-roles";
@@ -46,12 +47,10 @@ function value(body: Record<string, unknown>, key: string) {
 function nullable(body: Record<string, unknown>, key: string) {
   return value(body, key) || null;
 }
-function numberValue(body: Record<string, unknown>, key: string) {
-  const raw = value(body, key);
-  if (!raw) return null;
-  const result = Number(raw);
-  return Number.isFinite(result) ? result : null;
+function numberValue(body: Record<string, unknown>, key: NumericField) {
+  return parseNumericInput(body[key], key);
 }
+const userEmailSchema = z.string().trim().max(190).email();
 function boolValue(body: Record<string, unknown>, key: string) {
   return body[key] === true || body[key] === "true" || body[key] === 1;
 }
@@ -443,12 +442,12 @@ export async function GET(request: Request, context: RouteContext) {
     const listed = await listLeads(access.user);
     const rows = projectId ? listed.rows.filter((row) => String(row.project_id) === projectId) : listed.rows;
     const projectName = projectId
-      ? (
+      ? ((
           await prisma.project.findFirst({
             where: { id: projectId, ...projectScope(access.user) },
             select: { name_th: true },
           })
-        )?.name_th ?? null
+        )?.name_th ?? null)
       : null;
     await recordAdminActivity({
       request,
@@ -596,6 +595,8 @@ export async function POST(request: Request, context: RouteContext) {
         ).id;
         break;
       case "users": {
+        const email = userEmailSchema.safeParse(body.email);
+        if (!email.success) return apiError("กรุณากรอกอีเมลให้ถูกต้อง", 400);
         if (!isUserRole(body.role)) return apiError("กรุณาเลือก Marketing หรือ Super Admin", 400);
         const projectIds = await assignedProjectIds(body);
         if (!projectIds) return apiError("กรุณาเลือกโครงการที่ถูกต้องอย่างน้อย 1 โครงการสำหรับ Marketing", 400);
@@ -605,7 +606,7 @@ export async function POST(request: Request, context: RouteContext) {
           await prisma.user.create({
             data: {
               name: value(body, "name"),
-              email: value(body, "email"),
+              email: email.data,
               password_hash: await bcrypt.hash(password, 12),
               role: body.role,
               is_active: boolValue(body, "is_active"),
@@ -629,7 +630,8 @@ export async function POST(request: Request, context: RouteContext) {
       });
     }
     return NextResponse.json({ ok: true, id: createdId }, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (error instanceof InputFormatError) return apiError(error.message, 400);
     return apiError("บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจสอบข้อมูลซ้ำหรือข้อมูลที่ซ้ำกัน", 400);
   }
 }
@@ -754,6 +756,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         });
         break;
       case "users": {
+        const email = userEmailSchema.safeParse(body.email);
+        if (!email.success) return apiError("กรุณากรอกอีเมลให้ถูกต้อง", 400);
         const password = value(body, "password");
         if (password && password.length < 8) return apiError("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", 400);
         if (id === access.user.id) {
@@ -761,7 +765,7 @@ export async function PATCH(request: Request, context: RouteContext) {
             where: { id },
             data: {
               name: value(body, "name"),
-              email: value(body, "email"),
+              email: email.data,
               ...(password ? { password_hash: await bcrypt.hash(password, 12) } : {}),
             },
           });
@@ -774,7 +778,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           where: { id },
           data: {
             name: value(body, "name"),
-            email: value(body, "email"),
+            email: email.data,
             role: body.role,
             is_active: boolValue(body, "is_active"),
             projects: { deleteMany: {}, create: projectIds.map((project_id) => ({ project_id })) },
@@ -794,7 +798,8 @@ export async function PATCH(request: Request, context: RouteContext) {
       newPayload: (await auditPayload(access.resource, id)) ?? undefined,
     });
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof InputFormatError) return apiError(error.message, 400);
     return apiError("แก้ไขข้อมูลไม่สำเร็จ", 400);
   }
 }
