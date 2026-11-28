@@ -5,6 +5,7 @@ import { AdminFeedback, useAdminFeedback } from "@/components/admin-feedback";
 import { BannerMediaUpload } from "@/components/banner-media-upload";
 import { DashboardBarChart, DashboardDoughnutChart } from "@/components/dashboard-charts";
 import { DashboardExport } from "@/components/dashboard-export";
+import { DashboardPeriodFilter } from "@/components/dashboard-period-filter";
 import { FileDropzone } from "@/components/file-dropzone";
 import { HouseFloorplanEditor } from "@/components/house-floorplan-editor";
 
@@ -208,6 +209,7 @@ export function ProjectWorkspace({
   embedded = false,
   dashboard,
   analytics,
+  period,
 }: {
   projectId: string;
   projectName: string;
@@ -216,6 +218,7 @@ export function ProjectWorkspace({
   dashboard?: ProjectDashboard;
   analytics?:
     { status: "ready"; sources: Array<{ label: string; value: number }> } | { status: "unconfigured" | "error" };
+  period?: { month: number | "all"; year: number; currentMonth: number; currentYear: number };
 }) {
   const dataConfig = configs[section];
   const settingMode = section === "contact" || section === "after-sales";
@@ -541,6 +544,23 @@ export function ProjectWorkspace({
     }
   };
   if (section === "dashboard") {
+    const months = [
+      "มกราคม",
+      "กุมภาพันธ์",
+      "มีนาคม",
+      "เมษายน",
+      "พฤษภาคม",
+      "มิถุนายน",
+      "กรกฎาคม",
+      "สิงหาคม",
+      "กันยายน",
+      "ตุลาคม",
+      "พฤศจิกายน",
+      "ธันวาคม",
+    ];
+    const periodLabel = period
+      ? `${period.month === "all" ? "ทั้งปี" : months[period.month - 1]} ${period.year + 543}`
+      : "ข้อมูลสะสม";
     const summary = dashboard ?? {
       views: 0,
       leads: 0,
@@ -567,34 +587,42 @@ export function ProjectWorkspace({
             <h1 className="mt-2 text-xl font-bold text-slate-800">{projectName}</h1>
             <p className="mt-1 text-sm text-slate-500">ภาพรวมข้อมูลเฉพาะโครงการ</p>
           </div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <i className="fa-solid fa-circle-info text-brand-accent" />
-            ข้อมูลอ้างอิงจากการใช้งานที่ระบบบันทึกไว้
-          </p>
-          <DashboardExport
-            title={`Dashboard HP · ${projectName}`}
-            periodLabel="ข้อมูลสะสมตามที่ระบบบันทึกไว้"
-            fileStem={`mida-dashboard-hp-${projectId}`}
-            metrics={[
-              { label: "จำนวนการเข้าชม", value: summary.views.toLocaleString("th-TH"), unit: "ครั้ง" },
-              { label: "จำนวนการลงทะเบียน", value: summary.leads.toLocaleString("th-TH"), unit: "รายชื่อ" },
-              { label: "ข้อมูลเฉลี่ยเวลาเข้าชม", value: duration, unit: "นาที:วินาที" },
-            ]}
-            sections={[
-              { title: "จำนวนการเข้าชมแบบบ้าน", rows: summary.houseTypeViews },
-              { title: "ข้อมูลที่ผู้ใช้งานเข้าชมแต่ละหัวข้อ", rows: summary.contentViews },
-              {
-                title: "ข้อมูลเชิงลึก Demographics",
-                rows: demographicPanels.flatMap((panel) =>
-                  panel.rows.map((row) => ({
-                    label: `${panel.title}: ${row.label}`,
-                    value: row.value,
-                    detail: `${row.percent}%`,
-                  })),
-                ),
-              },
-            ]}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {period && (
+              <DashboardPeriodFilter
+                {...period}
+                months={months}
+                years={Array.from({ length: 4 }, (_, index) => period.currentYear - index)}
+              />
+            )}
+            <DashboardExport
+              title={`Dashboard HP · ${projectName}`}
+              periodLabel={periodLabel}
+              fileStem={`mida-dashboard-hp-${projectId}`}
+              metrics={[
+                { label: "จำนวนการเข้าชม", value: summary.views.toLocaleString("th-TH"), unit: "ครั้ง" },
+                { label: "จำนวนการลงทะเบียน", value: summary.leads.toLocaleString("th-TH"), unit: "รายชื่อ" },
+                { label: "ข้อมูลเฉลี่ยเวลาเข้าชม", value: duration, unit: "นาที:วินาที" },
+              ]}
+              sections={[
+                { title: "จำนวนการเข้าชมแบบบ้าน", rows: summary.houseTypeViews },
+                ...(analytics?.status === "ready"
+                  ? [{ title: "ช่องทางที่ผู้เข้าชมโครงการมาจาก", rows: analytics.sources }]
+                  : []),
+                { title: "ข้อมูลที่ผู้ใช้งานเข้าชมแต่ละหัวข้อ", rows: summary.contentViews },
+                {
+                  title: "ข้อมูลเชิงลึก Demographics",
+                  rows: demographicPanels.flatMap((panel) =>
+                    panel.rows.map((row) => ({
+                      label: `${panel.title}: ${row.label}`,
+                      value: row.value,
+                      detail: `${row.percent}%`,
+                    })),
+                  ),
+                },
+              ]}
+            />
+          </div>
         </header>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[18rem_1fr]">
@@ -659,7 +687,7 @@ export function ProjectWorkspace({
                 />
               </div>
               <p className="mt-3 text-xs text-slate-500">
-                จำนวนครั้งที่ดูหน้าโครงการ แยกตามแหล่งที่มาของเซสชัน · ข้อมูลสะสมจาก GA4
+                จำนวนครั้งที่ดูหน้าโครงการ แยกตามแหล่งที่มาของเซสชัน · {periodLabel} · GA4
               </p>
             </section>
 

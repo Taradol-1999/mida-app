@@ -51,8 +51,12 @@ function distribution(values: Array<string | null>) {
     .map(([label, value]) => ({ label, value, percent: total ? Math.round((value / total) * 100) : 0 }));
 }
 
-async function getProjectDashboardData(projectId: string): Promise<ProjectDashboardData> {
-  const projectWhere = { project_id: projectId };
+async function getProjectDashboardData(
+  projectId: string,
+  startDate: Date,
+  endDate: Date,
+): Promise<ProjectDashboardData> {
+  const projectWhere = { project_id: projectId, created_at: { gte: startDate, lt: endDate } };
   const publicVisitWhere = { ...projectWhere, area: "PUBLIC", action: "PAGE_VISIT" };
   const publicDurationWhere = { ...projectWhere, area: "PUBLIC", action: "PAGE_DURATION" };
   const sectionDurationWhere = { ...projectWhere, area: "PUBLIC", action: "SECTION_DURATION" };
@@ -68,7 +72,11 @@ async function getProjectDashboardData(projectId: string): Promise<ProjectDashbo
         where: { ...sectionDurationWhere, duration_seconds: { gt: 0 } },
       }),
       prisma.lead.count({ where: projectWhere }),
-      prisma.houseType.findMany({ where: projectWhere, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+      prisma.houseType.findMany({
+        where: { project_id: projectId },
+        orderBy: { name: "asc" },
+        select: { id: true, name: true },
+      }),
       prisma.activityLog.findMany({
         where: { ...projectWhere, area: "PUBLIC", action: "HOUSE_TYPE_VIEW" },
         select: { path: true },
@@ -124,7 +132,13 @@ async function getProjectDashboardData(projectId: string): Promise<ProjectDashbo
   };
 }
 
-export default async function ProjectSectionPage({ params }: { params: Promise<{ id: string; section: string }> }) {
+export default async function ProjectSectionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string; section: string }>;
+  searchParams: Promise<{ month?: string; year?: string }>;
+}) {
   const user = await requireUser();
   const { id, section } = await params;
   if (!canAccessProject(user, id)) notFound();
@@ -135,9 +149,24 @@ export default async function ProjectSectionPage({ params }: { params: Promise<{
   if (section === "location") return <ProjectLocationManager projectId={id} />;
   if (section === "popup") return <ProjectPopupManager projectId={id} />;
   if (section === "project-info") return <ProjectEditor selectedProjectId={id} mode="edit" />;
-  const dashboard = section === "dashboard" ? await getProjectDashboardData(id) : undefined;
-  const analytics =
-    section === "dashboard" ? await getAnalyticsSources(new Date().getFullYear(), "all", project.slug) : undefined;
+  const query = await searchParams;
+  const now = new Date();
+  const requestedYear = Number(query.year);
+  const year =
+    Number.isInteger(requestedYear) && requestedYear >= 2020 && requestedYear <= now.getFullYear()
+      ? requestedYear
+      : now.getFullYear();
+  const requestedMonth = Number(query.month);
+  const month =
+    query.month === "all"
+      ? "all"
+      : Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
+        ? Math.min(requestedMonth, year === now.getFullYear() ? now.getMonth() + 1 : 12)
+        : now.getMonth() + 1;
+  const startDate = new Date(year, month === "all" ? 0 : month - 1, 1);
+  const endDate = month === "all" ? new Date(year + 1, 0, 1) : new Date(year, month, 1);
+  const dashboard = section === "dashboard" ? await getProjectDashboardData(id, startDate, endDate) : undefined;
+  const analytics = section === "dashboard" ? await getAnalyticsSources(year, month, project.slug) : undefined;
   return (
     <ProjectWorkspace
       projectId={id}
@@ -145,6 +174,7 @@ export default async function ProjectSectionPage({ params }: { params: Promise<{
       section={section as Exclude<Section, "project-info" | "showcase" | "location" | "popup">}
       dashboard={dashboard}
       analytics={analytics}
+      period={{ month, year, currentMonth: now.getMonth() + 1, currentYear: now.getFullYear() }}
     />
   );
 }

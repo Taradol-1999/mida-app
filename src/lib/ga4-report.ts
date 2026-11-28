@@ -41,9 +41,7 @@ export async function getAnalyticsSources(
       method: "POST",
       headers: { Authorization: `Bearer ${token.access_token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        dateRanges: [
-          { startDate: projectSlug ? "2015-08-14" : `${date}-01`, endDate: projectSlug ? "today" : endDate },
-        ],
+        dateRanges: [{ startDate: `${date}-01`, endDate }],
         dimensions: [{ name: "sessionSource" }],
         metrics: [{ name: projectSlug ? "screenPageViews" : "sessions" }],
         ...(projectSlug
