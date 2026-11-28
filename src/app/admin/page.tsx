@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DashboardBarChart, DashboardDoughnutChart, DashboardLineChart } from "@/components/dashboard-charts";
+import { DashboardBarChart, DashboardLineChart } from "@/components/dashboard-charts";
 import { DashboardExport } from "@/components/dashboard-export";
 import { DashboardPeriodFilter } from "@/components/dashboard-period-filter";
 import { formatNumber } from "@/lib/format";
@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { chartColors } from "@/lib/chart-style";
+import { getAnalyticsSources } from "@/lib/ga4-report";
 
 type Metric = { label: string; value: string; note: string; tone: string };
 
@@ -15,37 +16,30 @@ async function dashboardData(startDate: Date, endDate: Date) {
     const periodWhere = { created_at: { gte: startDate, lt: endDate } };
     const publicVisitWhere = { ...periodWhere, area: "PUBLIC", action: "PAGE_VISIT" };
     const publicDurationWhere = { ...periodWhere, area: "PUBLIC", action: "PAGE_DURATION" };
-    const [leads, views, average, leadHistory, viewGroups, durationGroups, residenceGroups, demographicLeads] =
-      await Promise.all([
-        prisma.lead.count({ where: periodWhere }),
-        prisma.activityLog.count({ where: publicVisitWhere }),
-        prisma.activityLog.aggregate({
-          _avg: { duration_seconds: true },
-          where: { ...publicDurationWhere, duration_seconds: { gt: 0 } },
-        }),
-        prisma.lead.findMany({ where: periodWhere, select: { created_at: true } }),
-        prisma.activityLog.groupBy({
-          by: ["project_id"],
-          _count: { id: true },
-          where: publicVisitWhere,
-          orderBy: { _count: { id: "desc" } },
-          take: 5,
-        }),
-        prisma.activityLog.groupBy({
-          by: ["project_id"],
-          _avg: { duration_seconds: true },
-          where: { ...publicDurationWhere, duration_seconds: { gt: 0 } },
-          orderBy: { _avg: { duration_seconds: "desc" } },
-          take: 5,
-        }),
-        prisma.lead.groupBy({
-          by: ["residence_type"],
-          _count: { id: true },
-          where: { ...periodWhere, residence_type: { not: null } },
-          orderBy: { _count: { id: "desc" } },
-        }),
-        prisma.lead.findMany({ where: periodWhere, select: { age_range: true, occupation: true, budget: true } }),
-      ]);
+    const [leads, views, average, leadHistory, viewGroups, durationGroups, demographicLeads] = await Promise.all([
+      prisma.lead.count({ where: periodWhere }),
+      prisma.activityLog.count({ where: publicVisitWhere }),
+      prisma.activityLog.aggregate({
+        _avg: { duration_seconds: true },
+        where: { ...publicDurationWhere, duration_seconds: { gt: 0 } },
+      }),
+      prisma.lead.findMany({ where: periodWhere, select: { created_at: true } }),
+      prisma.activityLog.groupBy({
+        by: ["project_id"],
+        _count: { id: true },
+        where: publicVisitWhere,
+        orderBy: { _count: { id: "desc" } },
+        take: 5,
+      }),
+      prisma.activityLog.groupBy({
+        by: ["project_id"],
+        _avg: { duration_seconds: true },
+        where: { ...publicDurationWhere, duration_seconds: { gt: 0 } },
+        orderBy: { _avg: { duration_seconds: "desc" } },
+        take: 5,
+      }),
+      prisma.lead.findMany({ where: periodWhere, select: { age_range: true, occupation: true, budget: true } }),
+    ]);
     const projectNames = await prisma.project.findMany({
       where: {
         id: {
@@ -88,7 +82,6 @@ async function dashboardData(startDate: Date, endDate: Date) {
         name: compactName(group.project_id),
         seconds: Math.round(group._avg.duration_seconds ?? 0),
       })),
-      residence: residenceGroups.map((group) => ({ label: group.residence_type ?? "ไม่ระบุ", value: group._count.id })),
       demographics: {
         ages: distribution(demographicLeads.map((lead) => lead.age_range)),
         occupations: distribution(demographicLeads.map((lead) => lead.occupation)),
@@ -103,7 +96,6 @@ async function dashboardData(startDate: Date, endDate: Date) {
       weeklyLeads: [0, 0, 0, 0],
       viewsByProject: [] as Array<{ name: string; total: number }>,
       durationByProject: [] as Array<{ name: string; seconds: number }>,
-      residence: [] as Array<{ label: string; value: number }>,
       demographics: {
         ages: [] as Array<{ label: string; value: number; percent: number }>,
         occupations: [] as Array<{ label: string; value: number; percent: number }>,
@@ -159,6 +151,7 @@ export default async function AdminPage({
   const periodStart = new Date(selectedYear, selectedMonth - 1, 1);
   const periodEnd = new Date(selectedYear, selectedMonth, 1);
   const data = await dashboardData(periodStart, periodEnd);
+  const analytics = await getAnalyticsSources(selectedYear, selectedMonth);
   const thaiMonths = [
     "มกราคม",
     "กุมภาพันธ์",
@@ -213,10 +206,6 @@ export default async function AdminPage({
                 rows: data.viewsByProject.map((row) => ({ label: row.name, value: row.total })),
               },
               {
-                title: "ประเภทที่อยู่อาศัยของผู้สนใจ",
-                rows: data.residence.map((row) => ({ label: row.label, value: row.value })),
-              },
-              {
                 title: "เวลาเข้าชมเฉลี่ยตามโครงการ",
                 rows: data.durationByProject.map((row) => ({ label: row.name, value: row.seconds, detail: "วินาที" })),
               },
@@ -261,21 +250,28 @@ export default async function AdminPage({
           ))}
           <section className="rounded-2xl border border-brand-primary/15 bg-brand-primary p-5 text-white shadow-admin-feature sm:col-span-3 xl:col-span-1">
             <p className="border-l-4 border-brand-accent pl-2 text-xs font-bold uppercase tracking-wide text-white">
-              แหล่งที่มาที่รอติดตาม
+              ช่องทางที่ผู้เข้าชมมาจาก
             </p>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
-              {["Facebook", "TikTok", "LINE"].map((channel) => (
-                <div key={channel} className="rounded-xl border border-white/15 bg-white/10 px-2 py-3">
-                  <i
-                    className={`fa-brands ${channel === "Facebook" ? "fa-facebook-f" : channel === "TikTok" ? "fa-tiktok" : "fa-line"} block text-lg text-brand-accent`}
-                  />
-                  <span className="mt-1.5 block text-white/85">{channel}</span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-xs leading-5 text-white/60">
-              เชื่อมต่อ Analytics เพื่อดูแหล่งที่มาของผู้เข้าชมจริง
-            </p>
+            {analytics.status === "ready" ? (
+              analytics.sources.length ? (
+                <ul className="mt-4 space-y-2 text-sm">
+                  {analytics.sources.map((source) => (
+                    <li key={source.label} className="flex justify-between gap-2">
+                      <span>{source.label}</span>
+                      <span>{formatNumber(source.value)} เซสชัน</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-xs text-white/70">ไม่มีข้อมูลในช่วงเวลาที่เลือก</p>
+              )
+            ) : (
+              <p className="mt-4 text-xs text-white/70">
+                {analytics.status === "unconfigured"
+                  ? "ยังไม่ได้ตั้งค่าการเชื่อมต่อ GA4"
+                  : "ไม่สามารถดึงข้อมูล GA4 ได้ กรุณาตรวจสอบการตั้งค่าและสิทธิ์"}
+              </p>
+            )}
           </section>
         </aside>
         <div className="grid gap-6 md:grid-cols-2">
@@ -294,15 +290,6 @@ export default async function AdminPage({
                 labels={data.viewsByProject.map((row) => row.name)}
                 values={data.viewsByProject.map((row) => row.total)}
                 label="ยอดผู้เข้าชม"
-              />
-            </div>
-          </ChartShell>
-          <ChartShell title="ประเภทที่อยู่อาศัยของผู้สนใจ" icon="fa-house">
-            <div className="mt-4 rounded-xl bg-brand-muted p-3">
-              <DashboardDoughnutChart
-                labels={data.residence.map((item) => item.label)}
-                values={data.residence.map((item) => item.value)}
-                emptyLabel="รอข้อมูลจากแบบฟอร์ม"
               />
             </div>
           </ChartShell>

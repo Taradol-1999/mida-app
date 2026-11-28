@@ -85,6 +85,16 @@ scripts/              utility สำหรับสร้างบัญชี�
 `/home/midaadmin/mida-config/.env.production` เพื่อให้ Next.js โหลดค่าตอน build และเริ่มทำงาน
 ตำแหน่งเหล่านี้เป็นแผนสำหรับ deploy ยังไม่ได้สร้างหรือคัดลอกไฟล์บนเซิร์ฟเวอร์
 
+## แหล่งที่มาผู้เข้าชมจาก Google Analytics 4
+
+Dashboard MD แสดงจำนวนเซสชันแยกตาม session source จาก GA4 ในเดือนที่เลือก ต้องเปิด Google Analytics Data API ใน Google Cloud และให้ service account มีสิทธิ์อ่าน GA4 property จากนั้นตั้งค่าฝั่งเซิร์ฟเวอร์ใน environment:
+
+- `GA4_PROPERTY_ID`: Property ID ที่เป็นตัวเลข (ไม่ใช่ Measurement ID)
+- `GA4_CLIENT_EMAIL`: อีเมลของ service account
+- `GA4_PRIVATE_KEY`: private key ของ service account โดยแทนการขึ้นบรรทัดใหม่ด้วย `\n` และครอบค่าด้วยเครื่องหมายคำพูด
+
+เก็บ private key เป็นความลับและไม่ commit ลง Git ส่วน `NEXT_PUBLIC_GA_MEASUREMENT_ID` ใช้ติดตั้งแท็กสำหรับส่งข้อมูลเข้า GA4 โดยแอปเปิดแท็กเฉพาะ production
+
 ## Deploy ด้วย Docker
 
 โปรเจกต์เก็บไฟล์ที่อัปโหลดลงดิสก์ จึงต้องใช้ persistent volume และไม่ควร deploy แบบ serverless ที่ filesystem
