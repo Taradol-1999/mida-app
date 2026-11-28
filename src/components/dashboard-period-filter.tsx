@@ -8,11 +8,15 @@ export function DashboardPeriodFilter({
   year,
   months,
   years,
+  currentMonth,
+  currentYear,
 }: {
-  month: number;
+  month: number | "all";
   year: number;
   months: string[];
   years: number[];
+  currentMonth: number;
+  currentYear: number;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -21,6 +25,9 @@ export function DashboardPeriodFilter({
   function update(key: "month" | "year", value: string) {
     const next = new URLSearchParams(searchParams.toString());
     next.set(key, value);
+    if (key === "year" && Number(value) === currentYear && month !== "all" && month > currentMonth) {
+      next.set("month", String(currentMonth));
+    }
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }
 
@@ -38,8 +45,9 @@ export function DashboardPeriodFilter({
           onChange={(event) => update("month", event.target.value)}
           className="h-full w-full cursor-pointer bg-transparent pl-8 pr-2 text-sm font-semibold text-slate-700 outline-none"
         >
+          <option value="all">ทั้งปี</option>
           {months.map((label, index) => (
-            <option key={label} value={index + 1}>
+            <option key={label} value={index + 1} disabled={year === currentYear && index + 1 > currentMonth}>
               {label}
             </option>
           ))}

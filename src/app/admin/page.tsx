@@ -11,7 +11,7 @@ import { getAnalyticsSources } from "@/lib/ga4-report";
 
 type Metric = { label: string; value: string; note: string; tone: string };
 
-async function dashboardData(startDate: Date, endDate: Date) {
+async function dashboardData(startDate: Date, endDate: Date, annual: boolean) {
   try {
     const periodWhere = { created_at: { gte: startDate, lt: endDate } };
     const publicVisitWhere = { ...periodWhere, area: "PUBLIC", action: "PAGE_VISIT" };
@@ -51,9 +51,11 @@ async function dashboardData(startDate: Date, endDate: Date) {
     const names = new Map(projectNames.map((project) => [project.id, project.name_th]));
     const periodDays = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / 86_400_000));
     const weeklyLeads = Array.from(
-      { length: 4 },
+      { length: annual ? 12 : 4 },
       (_, index) =>
         leadHistory.filter((lead) => {
+          if (annual)
+            return lead.created_at.getFullYear() === startDate.getFullYear() && lead.created_at.getMonth() === index;
           const day = Math.floor((lead.created_at.getTime() - startDate.getTime()) / 86_400_000);
           return Math.min(3, Math.floor((day / periodDays) * 4)) === index;
         }).length,
@@ -93,7 +95,7 @@ async function dashboardData(startDate: Date, endDate: Date) {
       leads: 0,
       views: 0,
       seconds: 0,
-      weeklyLeads: [0, 0, 0, 0],
+      weeklyLeads: Array(annual ? 12 : 4).fill(0) as number[],
       viewsByProject: [] as Array<{ name: string; total: number }>,
       durationByProject: [] as Array<{ name: string; seconds: number }>,
       demographics: {
@@ -140,17 +142,20 @@ export default async function AdminPage({
   const now = new Date();
   const requestedMonth = Number(query.month);
   const requestedYear = Number(query.year);
-  const selectedMonth =
-    Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
-      ? requestedMonth
-      : now.getMonth() + 1;
   const selectedYear =
     Number.isInteger(requestedYear) && requestedYear >= 2020 && requestedYear <= now.getFullYear()
       ? requestedYear
       : now.getFullYear();
-  const periodStart = new Date(selectedYear, selectedMonth - 1, 1);
-  const periodEnd = new Date(selectedYear, selectedMonth, 1);
-  const data = await dashboardData(periodStart, periodEnd);
+  const selectedMonth =
+    query.month === "all"
+      ? "all"
+      : Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
+        ? Math.min(requestedMonth, selectedYear === now.getFullYear() ? now.getMonth() + 1 : 12)
+        : now.getMonth() + 1;
+  const annual = selectedMonth === "all";
+  const periodStart = new Date(selectedYear, annual ? 0 : selectedMonth - 1, 1);
+  const periodEnd = annual ? new Date(selectedYear + 1, 0, 1) : new Date(selectedYear, selectedMonth, 1);
+  const data = await dashboardData(periodStart, periodEnd, annual);
   const analytics = await getAnalyticsSources(selectedYear, selectedMonth);
   const thaiMonths = [
     "มกราคม",
@@ -167,6 +172,10 @@ export default async function AdminPage({
     "ธันวาคม",
   ];
   const years = Array.from({ length: 4 }, (_, index) => now.getFullYear() - index);
+  const periodLabel = annual
+    ? `ทั้งปี ${selectedYear + 543}`
+    : `${thaiMonths[selectedMonth - 1]} ${selectedYear + 543}`;
+  const leadLabels = data.weeklyLeads.map((_, index) => (annual ? thaiMonths[index] : `สัปดาห์ ${index + 1}`));
   const metrics: Metric[] = [
     { label: "จำนวนการเข้าชมเว็บรวม", value: formatNumber(data.views), note: "ครั้ง", tone: "text-brand-primary" },
     { label: "ข้อมูลเฉลี่ยเวลาเข้าชม", value: duration(data.seconds), note: "นาที:วินาที", tone: "text-brand-primary" },
@@ -185,21 +194,28 @@ export default async function AdminPage({
       <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">
-            ภาพรวมโครงการ · {thaiMonths[selectedMonth - 1]} {selectedYear + 543}
+            ภาพรวมโครงการ · {periodLabel}
           </p>
           <h1 className="mt-1 text-xl font-bold text-slate-800">Dashboard MD</h1>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-          <DashboardPeriodFilter month={selectedMonth} year={selectedYear} months={thaiMonths} years={years} />
+          <DashboardPeriodFilter
+            month={selectedMonth}
+            year={selectedYear}
+            months={thaiMonths}
+            years={years}
+            currentMonth={now.getMonth() + 1}
+            currentYear={now.getFullYear()}
+          />
           <DashboardExport
             title="Dashboard MD"
-            periodLabel={`ภาพรวมโครงการ · ${thaiMonths[selectedMonth - 1]} ${selectedYear + 543}`}
+            periodLabel={`ภาพรวมโครงการ · ${periodLabel}`}
             fileStem={`mida-dashboard-md-${selectedYear}-${String(selectedMonth).padStart(2, "0")}`}
             metrics={metrics.map((metric) => ({ label: metric.label, value: metric.value, unit: metric.note }))}
             sections={[
               {
-                title: "จำนวนการลงทะเบียนรายสัปดาห์",
-                rows: data.weeklyLeads.map((value, index) => ({ label: `สัปดาห์ ${index + 1}`, value })),
+                title: annual ? "จำนวนการลงทะเบียนรายเดือน" : "จำนวนการลงทะเบียนรายสัปดาห์",
+                rows: data.weeklyLeads.map((value, index) => ({ label: leadLabels[index], value })),
               },
               {
                 title: "ยอดเข้าชมตามโครงการ",
@@ -232,8 +248,8 @@ export default async function AdminPage({
           </Link>
         </div>
       </header>
-      <div className="mt-6 grid gap-6 xl:grid-cols-[18rem_1fr]">
-        <aside className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
+      <div className="mt-6 space-y-6">
+        <div className="grid gap-4 sm:grid-cols-3">
           {metrics.map((metric) => (
             <section
               key={metric.label}
@@ -248,40 +264,11 @@ export default async function AdminPage({
               </p>
             </section>
           ))}
-          <section className="rounded-2xl border border-brand-primary/15 bg-brand-primary p-5 text-white shadow-admin-feature sm:col-span-3 xl:col-span-1">
-            <p className="border-l-4 border-brand-accent pl-2 text-xs font-bold uppercase tracking-wide text-white">
-              ช่องทางที่ผู้เข้าชมมาจาก
-            </p>
-            {analytics.status === "ready" ? (
-              analytics.sources.length ? (
-                <ul className="mt-4 space-y-2 text-sm">
-                  {analytics.sources.map((source) => (
-                    <li key={source.label} className="flex justify-between gap-2">
-                      <span>{source.label}</span>
-                      <span>{formatNumber(source.value)} เซสชัน</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-4 text-xs text-white/70">ไม่มีข้อมูลในช่วงเวลาที่เลือก</p>
-              )
-            ) : (
-              <p className="mt-4 text-xs text-white/70">
-                {analytics.status === "unconfigured"
-                  ? "ยังไม่ได้ตั้งค่าการเชื่อมต่อ GA4"
-                  : "ไม่สามารถดึงข้อมูล GA4 ได้ กรุณาตรวจสอบการตั้งค่าและสิทธิ์"}
-              </p>
-            )}
-          </section>
-        </aside>
+        </div>
         <div className="grid gap-6 md:grid-cols-2">
-          <ChartShell title={`จำนวนการลงทะเบียน · ${thaiMonths[selectedMonth - 1]}`} icon="fa-chart-line">
+          <ChartShell title={`จำนวนการลงทะเบียน · ${periodLabel}`} icon="fa-chart-line">
             <div className="mt-4 rounded-xl bg-brand-muted p-3">
-              <DashboardLineChart
-                labels={data.weeklyLeads.map((_, index) => `สัปดาห์ ${index + 1}`)}
-                values={data.weeklyLeads}
-                label="ยอดลงทะเบียน"
-              />
+              <DashboardLineChart labels={leadLabels} values={data.weeklyLeads} label="ยอดลงทะเบียน" />
             </div>
           </ChartShell>
           <ChartShell title="ยอดเข้าชมตามโครงการ" icon="fa-chart-column">
@@ -303,6 +290,31 @@ export default async function AdminPage({
               />
             </div>
           </ChartShell>
+          <section className="rounded-2xl border border-brand-primary/15 bg-brand-primary p-5 text-white shadow-admin-feature">
+            <p className="border-l-4 border-brand-accent pl-2 text-xs font-bold uppercase tracking-wide text-white">
+              ช่องทางที่ผู้เข้าชมมาจาก
+            </p>
+            {analytics.status === "ready" ? (
+              analytics.sources.length ? (
+                <ul className="mt-4 space-y-2 text-sm">
+                  {analytics.sources.map((source) => (
+                    <li key={source.label} className="flex justify-between gap-2">
+                      <span className="min-w-0 break-all">{source.label}</span>
+                      <span className="shrink-0 tabular-nums">{formatNumber(source.value)} เซสชัน</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-xs text-white/70">ไม่มีข้อมูลในช่วงเวลาที่เลือก</p>
+              )
+            ) : (
+              <p className="mt-4 text-xs text-white/70">
+                {analytics.status === "unconfigured"
+                  ? "ยังไม่ได้ตั้งค่าการเชื่อมต่อ GA4"
+                  : "ไม่สามารถดึงข้อมูล GA4 ได้ กรุณาตรวจสอบการตั้งค่าและสิทธิ์"}
+              </p>
+            )}
+          </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-admin-card md:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-brand-primary">

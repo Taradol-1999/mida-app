@@ -207,12 +207,15 @@ export function ProjectWorkspace({
   section,
   embedded = false,
   dashboard,
+  analytics,
 }: {
   projectId: string;
   projectName: string;
   section: Section;
   embedded?: boolean;
   dashboard?: ProjectDashboard;
+  analytics?:
+    { status: "ready"; sources: Array<{ label: string; value: number }> } | { status: "unconfigured" | "error" };
 }) {
   const dataConfig = configs[section];
   const settingMode = section === "contact" || section === "after-sales";
@@ -640,12 +643,24 @@ export function ProjectWorkspace({
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-admin-card">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-brand-primary">
-                <i className="fa-solid fa-share-nodes text-brand-accent" /> ข้อมูลโซเชียลมีเดียที่ผู้ใช้เข้าชม
+                <i className="fa-solid fa-share-nodes text-brand-accent" /> ช่องทางที่ผู้เข้าชมโครงการมาจาก
               </h2>
               <div className="mt-4 rounded-xl bg-brand-muted p-3">
-                <DashboardDoughnutChart labels={[]} values={[]} emptyLabel="รอเชื่อมต่อ Analytics" />
+                <DashboardDoughnutChart
+                  labels={analytics?.status === "ready" ? analytics.sources.map((source) => source.label) : []}
+                  values={analytics?.status === "ready" ? analytics.sources.map((source) => source.value) : []}
+                  emptyLabel={
+                    analytics?.status === "error"
+                      ? "ไม่สามารถดึงข้อมูล GA4"
+                      : analytics?.status === "unconfigured"
+                        ? "ยังไม่ได้ตั้งค่า GA4"
+                        : "ยังไม่มีข้อมูล"
+                  }
+                />
               </div>
-              <p className="mt-3 text-xs text-slate-500">เพื่อแสดงแหล่งที่มาจาก Facebook, Google และช่องทางอื่น</p>
+              <p className="mt-3 text-xs text-slate-500">
+                จำนวนครั้งที่ดูหน้าโครงการ แยกตามแหล่งที่มาของเซสชัน · ข้อมูลสะสมจาก GA4
+              </p>
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-admin-card md:col-span-2">

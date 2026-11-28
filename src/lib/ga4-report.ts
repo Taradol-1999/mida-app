@@ -4,7 +4,11 @@ import { importPKCS8, SignJWT } from "jose";
 type Source = { label: string; value: number };
 export type AnalyticsReport = { status: "ready"; sources: Source[] } | { status: "unconfigured" | "error" };
 
-export async function getAnalyticsSources(year: number, month: number): Promise<AnalyticsReport> {
+export async function getAnalyticsSources(
+  year: number,
+  month: number | "all",
+  projectSlug?: string,
+): Promise<AnalyticsReport> {
   const property = process.env.GA4_PROPERTY_ID?.trim();
   const email = process.env.GA4_CLIENT_EMAIL?.trim();
   const privateKey = process.env.GA4_PRIVATE_KEY?.replace(/\\n/g, "\n");
@@ -30,16 +34,29 @@ export async function getAnalyticsSources(year: number, month: number): Promise<
     if (!tokenResponse.ok) throw new Error("GA4 authentication failed");
     const token = (await tokenResponse.json()) as { access_token?: string };
     if (!token.access_token) throw new Error("GA4 token missing");
-    const date = `${year}-${String(month).padStart(2, "0")}`;
-    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const date = `${year}-${String(month === "all" ? 1 : month).padStart(2, "0")}`;
+    const lastDay = month === "all" ? 31 : new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const endDate = month === "all" ? `${year}-12-31` : `${date}-${lastDay}`;
     const response = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${property}:runReport`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token.access_token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        dateRanges: [{ startDate: `${date}-01`, endDate: `${date}-${lastDay}` }],
+        dateRanges: [
+          { startDate: projectSlug ? "2015-08-14" : `${date}-01`, endDate: projectSlug ? "today" : endDate },
+        ],
         dimensions: [{ name: "sessionSource" }],
-        metrics: [{ name: "sessions" }],
-        orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+        metrics: [{ name: projectSlug ? "screenPageViews" : "sessions" }],
+        ...(projectSlug
+          ? {
+              dimensionFilter: {
+                filter: {
+                  fieldName: "pagePath",
+                  inListFilter: { values: [`/projects/${projectSlug}`, `/projects/${projectSlug}/`] },
+                },
+              },
+            }
+          : {}),
+        orderBys: [{ metric: { metricName: projectSlug ? "screenPageViews" : "sessions" }, desc: true }],
         limit: 10,
       }),
       cache: "no-store",

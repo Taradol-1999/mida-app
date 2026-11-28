@@ -7,6 +7,7 @@ import { ProjectPopupManager } from "@/components/project-popup-manager";
 import { requireUser } from "@/lib/auth";
 import { canAccessProject } from "@/lib/project-access";
 import { prisma } from "@/lib/prisma";
+import { getAnalyticsSources } from "@/lib/ga4-report";
 
 const sections = [
   "dashboard",
@@ -128,19 +129,22 @@ export default async function ProjectSectionPage({ params }: { params: Promise<{
   const { id, section } = await params;
   if (!canAccessProject(user, id)) notFound();
   if (!sections.includes(section as Section)) notFound();
-  const project = await prisma.project.findUnique({ where: { id }, select: { name_th: true } });
+  const project = await prisma.project.findUnique({ where: { id }, select: { name_th: true, slug: true } });
   if (!project) notFound();
   if (section === "showcase") return <ProjectShowcaseManager projectId={id} />;
   if (section === "location") return <ProjectLocationManager projectId={id} />;
   if (section === "popup") return <ProjectPopupManager projectId={id} />;
   if (section === "project-info") return <ProjectEditor selectedProjectId={id} mode="edit" />;
   const dashboard = section === "dashboard" ? await getProjectDashboardData(id) : undefined;
+  const analytics =
+    section === "dashboard" ? await getAnalyticsSources(new Date().getFullYear(), "all", project.slug) : undefined;
   return (
     <ProjectWorkspace
       projectId={id}
       projectName={project.name_th}
       section={section as Exclude<Section, "project-info" | "showcase" | "location" | "popup">}
       dashboard={dashboard}
+      analytics={analytics}
     />
   );
 }
