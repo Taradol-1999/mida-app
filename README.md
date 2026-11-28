@@ -74,6 +74,17 @@ scripts/              utility สำหรับสร้างบัญชี�
 - ตรวจสอบพิกัด OpenStreetMap, เชื่อมระบบส่งอีเมล/Google Sheets และ media storage ด้วยค่า production
 - ตั้งค่า HTTPS และให้ reverse proxy เขียนทับ `X-Forwarded-For` ด้วย IP จริงของผู้ใช้ เพื่อให้ rate limit ทำงานถูกต้อง
 
+## ตำแหน่งไฟล์บนเซิร์ฟเวอร์สำหรับรันด้วย Node.js / PM2
+
+- ไฟล์ environment: `/home/midaadmin/mida-config/.env.production`
+- ไฟล์อัปโหลด: `/home/midaadmin/mida-data/uploads`
+
+เก็บไฟล์ environment แยกจากโค้ดเพื่อไม่ให้ถูกทับระหว่าง deploy และกำหนดสิทธิ์ไฟล์เป็น `600`
+โดยให้ผู้ใช้ที่รันแอปเป็นเจ้าของไฟล์ ตั้งค่า `UPLOADS_DIRECTORY=/home/midaadmin/mida-data/uploads`
+ในไฟล์นี้ เมื่อเตรียมโฟลเดอร์แอปแล้ว ให้สร้าง symlink ชื่อ `.env.production` ในโฟลเดอร์แอปไปยัง
+`/home/midaadmin/mida-config/.env.production` เพื่อให้ Next.js โหลดค่าตอน build และเริ่มทำงาน
+ตำแหน่งเหล่านี้เป็นแผนสำหรับ deploy ยังไม่ได้สร้างหรือคัดลอกไฟล์บนเซิร์ฟเวอร์
+
 ## Deploy ด้วย Docker
 
 โปรเจกต์เก็บไฟล์ที่อัปโหลดลงดิสก์ จึงต้องใช้ persistent volume และไม่ควร deploy แบบ serverless ที่ filesystem
