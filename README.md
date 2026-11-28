@@ -14,7 +14,7 @@
 ## เริ่มใช้งาน
 
 1. ติดตั้งแพ็กเกจด้วย `pnpm install`
-2. คัดลอก `.env.example` เป็น `.env.local` แล้วเติมค่า MySQL และ `AUTH_SECRET`
+2. เตรียม `.env.local` พร้อมค่าเชื่อมต่อ MySQL และ `AUTH_SECRET` สำหรับเครื่องพัฒนา
 3. สร้าง Client ด้วย `pnpm db:generate` แล้วสร้างตารางในฐานข้อมูลใหม่ด้วย `pnpm db:init` สำหรับฐานข้อมูลที่มีข้อมูลแล้ว ให้ตรวจการเปลี่ยนแปลง Schema ก่อน
 4. เติมข้อมูลจำลองทุกหมวดของโครงการ: `pnpm db:seed`
 5. สร้างผู้ดูแลระบบ (ตัวอย่าง):
@@ -41,7 +41,7 @@
 
 ## ตัวแปรแวดล้อม
 
-ดูรายการครบถ้วนใน `.env.example` ข้อมูลลับต้องอยู่ใน `.env.local` เท่านั้น และห้าม commit ไฟล์นี้
+ตั้งค่าข้อมูลลับสำหรับเครื่องพัฒนาใน `.env.local` และสำหรับ production ใน `.env.production` โดยห้าม commit ไฟล์เหล่านี้
 
 สคริปต์ seed/import/create-admin โหลด `.env.local` ผ่านคำสั่งใน `package.json` ส่วน Prisma CLI ปัจจุบันโหลด `.env` จาก `prisma.config.ts` หากใช้ `db:init` หรือ `db:studio` ให้ส่งค่าเชื่อมต่อผ่าน environment ของคำสั่ง หรือจัดเตรียม `.env` ที่ไม่ commit ให้ตรงกับฐานข้อมูลเป้าหมาย
 
@@ -77,16 +77,17 @@ scripts/              utility สำหรับสร้างบัญชี�
 ## Deploy ด้วย Docker
 
 โปรเจกต์เก็บไฟล์ที่อัปโหลดลงดิสก์ จึงต้องใช้ persistent volume และไม่ควร deploy แบบ serverless ที่ filesystem
-หายเมื่อ instance restart ไฟล์ `docker-compose.prod.yml` เตรียมทั้งแอป, MariaDB, volume ฐานข้อมูล และ volume รูปภาพไว้แล้ว
+หายเมื่อ instance restart ไฟล์ `docker-compose.prod.yml` เตรียมทั้งแอป, MySQL 8.4, volume ฐานข้อมูล และ volume รูปภาพไว้แล้ว
+
+หากเคยใช้ MariaDB จาก Compose รุ่นก่อน ต้องสำรองและย้ายข้อมูลด้วยการ export/import ก่อนใช้งานจริง: MySQL ใช้ volume ใหม่ `mida-mysql-data` และจะไม่อ่านข้อมูลใน volume เดิมโดยอัตโนมัติ อย่าลบ volume เดิมจนกว่าจะตรวจสอบข้อมูลที่ย้ายแล้วครบถ้วน Prisma ใช้แพ็กเกจ `@prisma/adapter-mariadb` เป็นตัวเชื่อมต่อ MySQL ด้วย ชื่อแพ็กเกจจึงยังปรากฏอยู่แม้เซิร์ฟเวอร์ฐานข้อมูลเป็น MySQL
 
 1. เตรียมค่า production:
 
    ```bash
-   cp .env.production.example .env.production
-   openssl rand -base64 48
+   openssl rand -hex 32
    ```
 
-   นำค่าที่สุ่มได้ไปใส่ `AUTH_SECRET` และเปลี่ยนรหัสผ่านฐานข้อมูลทั้งสองค่า ห้าม commit `.env.production`
+   สุ่มค่าแยกกันสามครั้งเพื่อตั้ง `AUTH_SECRET`, `DB_PASSWORD` และ `DB_ROOT_PASSWORD` และใส่ Gmail app password ใหม่ใน `SMTP_PASSWORD` หากต้องการส่งอีเมล ห้าม commit `.env.production` ใน Compose ค่า `DB_PORT` ต้องเป็น 3306 และไฟล์อัปโหลดเก็บใน Docker volume ไม่ได้ใช้ path จากเครื่อง host
 
 2. Build image และเปิดฐานข้อมูล:
 
@@ -116,7 +117,7 @@ Compose bind แอปไว้ที่ `127.0.0.1:3000` เท่านั้�
 `server_name` เป็นโดเมนจริง แล้วเพิ่ม HTTPS ด้วย Certbot หรือระบบ TLS ของผู้ให้บริการ ตัวอย่าง Nginx ตั้ง upload limit ไว้ 55 MB
 และเขียนทับ IP header เพื่อให้ rate limit เชื่อถือได้ ห้ามเปิด port 3000 ต่ออินเทอร์เน็ตโดยตรง
 
-สำรอง volume `mida-db-data` กับ `mida-uploads` เป็นประจำ หากใช้ฐานข้อมูลภายนอกให้เปลี่ยน `DB_HOST` และนำ service
+สำรอง volume `mida-mysql-data` กับ `mida-uploads` เป็นประจำ หากใช้ฐานข้อมูลภายนอกให้เปลี่ยน `DB_HOST` และนำ service
 `db`/`depends_on` ออกจากไฟล์ Compose ตามระบบปลายทาง Rate limit ปัจจุบันเก็บใน memory ของ app instance เดียว หากขยายหลาย
 instance ให้ย้าย state ไป Redis หรือ rate limit ที่ reverse proxy
 

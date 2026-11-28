@@ -43,16 +43,16 @@ export async function MidaPageLayout({
       <HomeHeader showAdmin={Boolean(session)} innerPage={innerPage} showLiving={showLiving} />
       {children}
       <SiteFooter
-        lineUrl={socialUrl(contact ? (contact.body ?? "") : process.env.MIDA_LINE_URL)}
-        messengerUrl={socialUrl(contact ? (contact.body_en ?? "") : process.env.MIDA_MESSENGER_URL)}
+        lineUrl={socialUrl(contact?.body ?? "")}
+        messengerUrl={socialUrl(contact?.body_en ?? "")}
         tiktokUrl={socialUrl(contactTiktok?.body ?? "")}
         youtubeUrl={socialUrl(contactOptions.youtube)}
         phone={contact ? (contact.title_en ?? "") : "02 885 5558"}
         email={contactEmail?.body ?? ""}
       />
       <FloatingContactWidget
-        lineUrl={socialUrl(contact ? (contact.body ?? "") : process.env.MIDA_LINE_URL)}
-        messengerUrl={socialUrl(contact ? (contact.body_en ?? "") : process.env.MIDA_MESSENGER_URL)}
+        lineUrl={socialUrl(contact?.body ?? "")}
+        messengerUrl={socialUrl(contact?.body_en ?? "")}
         tiktokUrl={socialUrl(contactTiktok?.body ?? "")}
         youtubeUrl={socialUrl(contactOptions.youtube)}
         widgetChannels={contactOptions.widgetChannels}
