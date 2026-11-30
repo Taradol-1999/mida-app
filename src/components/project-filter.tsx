@@ -5,6 +5,7 @@ import { Input, Select } from "@/components/ui/form-controls";
 
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { propertyTypeTranslations } from "@/lib/property-types";
 import { projects, type Project } from "@/data/projects";
 import { useTranslation } from "@/components/language-provider";
 
@@ -57,12 +58,6 @@ const tagLabels: Record<string, { th: string; en: string }> = {
   โครงการแนะนำ: { th: "โครงการแนะนำ", en: "Recommended" },
   โครงการล่าสุด: { th: "โครงการล่าสุด", en: "New project" },
   พร้อมเข้าอยู่ได้ทันที: { th: "พร้อมเข้าอยู่ได้ทันที", en: "Ready to move in" },
-};
-const propertyTypeLabels: Record<Project["type"], { th: string; en: string }> = {
-  บ้านเดี่ยว: { th: "บ้านเดี่ยว", en: "Detached house" },
-  บ้านแฝด: { th: "บ้านแฝด", en: "Semi-detached house" },
-  ทาวน์โฮม: { th: "ทาวน์โฮม", en: "Townhome" },
-  อาคารพาณิชย์: { th: "อาคารพาณิชย์", en: "Commercial building" },
 };
 const statusLabels: Record<Project["status"], { th: string; en: string }> = {
   พร้อมอยู่: { th: "พร้อมอยู่", en: "Ready to move in" },
@@ -154,7 +149,7 @@ export function ProjectFilter({
               .toLocaleLowerCase("th")
               .includes(keyword.trim().toLocaleLowerCase("th"))) &&
           addressMatches(project) &&
-          (type === "ทั้งหมด" || project.type === type) &&
+          (type === "ทั้งหมด" || (project.types ?? [project.type]).some((item) => item === type)) &&
           matchesPrice(Number(project.startingPrice), priceRange) &&
           (status === "ทั้งหมด" || project.status === status) &&
           (tag === "all" || tagsOf(project).includes(tag)),
@@ -373,6 +368,9 @@ export function ProjectFilter({
                   <h3 className="mt-3 line-clamp-2 break-words text-lg leading-snug font-black tracking-tight text-brand-primary sm:mt-4 sm:text-[1.35rem]">
                     {projectText(project, "name")}
                   </h3>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {(project.types ?? [project.type]).map((item) => t(propertyTypeTranslations[item])).join(" · ")}
+                  </p>
                   <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
                     {projectText(project, "description")}
                   </p>

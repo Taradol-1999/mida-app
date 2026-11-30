@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { recordAdminActivity } from "@/lib/admin-activity";
 import { getSession } from "@/lib/auth";
 import { houseFloorplanKey, houseFloorplanSchema, readHouseFloorplan } from "@/lib/house-floorplan";
 import { canAccessRecord } from "@/lib/project-access";
@@ -30,6 +31,11 @@ export async function PUT(request: Request) {
   if (!(await canAccessRecord(user, "house-types", houseTypeId)))
     return NextResponse.json({ message: "ไม่มีสิทธิ์จัดการแบบบ้านนี้" }, { status: 403 });
 
+  const house = await prisma.houseType.findUnique({
+    where: { id: houseTypeId },
+    select: { project_id: true, name: true },
+  });
+  if (!house) return NextResponse.json({ message: "ไม่พบแบบบ้าน" }, { status: 404 });
   const mediaIds = data.items.map((item) => item.mediaId);
   const mediaCount = await prisma.mediaAsset.count({
     where: {
@@ -47,6 +53,13 @@ export async function PUT(request: Request) {
     where: { content_key: houseFloorplanKey(houseTypeId) },
     create: { content_key: houseFloorplanKey(houseTypeId), title: "House Floor Plans", body: JSON.stringify(data) },
     update: { body: JSON.stringify(data) },
+  });
+  await recordAdminActivity({
+    request,
+    user,
+    action: "UPDATE_HOUSE_FLOORPLAN",
+    projectId: house.project_id,
+    detail: `แก้ไขแปลนบ้าน ${house.name}`,
   });
   return NextResponse.json({ ok: true });
 }

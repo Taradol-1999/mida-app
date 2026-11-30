@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/form-controls";
 type FileDropzoneProps = {
   title: string;
   hint: string;
+  imageSizeHint?: string;
   accept: string;
   onFilesChange: (files: File[]) => void;
   disabled?: boolean;
@@ -19,6 +20,7 @@ type FileDropzoneProps = {
 export function FileDropzone({
   title,
   hint,
+  imageSizeHint,
   accept,
   onFilesChange,
   disabled = false,
@@ -89,6 +91,7 @@ export function FileDropzone({
       </button>
       <p className="mt-1 text-xs text-slate-500">ลากและวางไฟล์ที่นี่ หรือคลิกเพื่อเลือกไฟล์</p>
       <p id={`${id}-hint`} className="mt-1 text-xs text-slate-400">
+        {imageSizeHint && <span className="mb-1 block font-medium text-slate-600">ขนาดภาพแนะนำ {imageSizeHint}</span>}
         {hint}
       </p>
       {fileName && (

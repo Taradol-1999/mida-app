@@ -110,6 +110,7 @@ export const ProjectScalarFieldEnum = {
   subdistrict: 'subdistrict',
   latitude: 'latitude',
   longitude: 'longitude',
+  additional_property_types: 'additional_property_types',
   property_type: 'property_type',
   starting_price: 'starting_price',
   status: 'status',

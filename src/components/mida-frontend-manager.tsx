@@ -219,6 +219,7 @@ export function MidaFrontendManager() {
         </div>
         <div>
           <BannerMediaUpload
+            imageSizeHint="1920 × 1080 พิกเซล (16:9)"
             title=""
             media={images}
             files={files}

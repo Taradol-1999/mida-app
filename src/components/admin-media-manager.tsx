@@ -75,6 +75,7 @@ export function AdminMediaManager() {
               <h2 className="font-bold text-slate-800">{project.name_th}</h2>
               <p className="mt-1 text-sm text-slate-400">{project.location}</p>
               <FileDropzone
+                imageSizeHint="1600 × 900 พิกเซล (16:9)"
                 title={busy === project.id ? "กำลังอัปโหลด..." : "ลากและวางรูปภาพที่นี่"}
                 hint="JPG, PNG, WEBP · ไม่เกิน 5 MB"
                 accept="image/jpeg,image/png,image/webp"

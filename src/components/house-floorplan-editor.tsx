@@ -48,6 +48,7 @@ export function HouseFloorplanEditor({
   return (
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
       <BannerMediaUpload
+        imageSizeHint="ด้านยาว 2400 พิกเซล ตามสัดส่วนแปลนต้นฉบับ"
         title="รูปภาพ Floor Plan"
         hideEmptyState
         allowVideo={false}

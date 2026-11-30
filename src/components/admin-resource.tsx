@@ -572,6 +572,7 @@ export function AdminResourceManager({ resource }: { resource: AdminResource }) 
       {contentResource && (
         <div className="mt-5">
           <BannerMediaUpload
+            imageSizeHint="1600 × 800 พิกเซล (2:1)"
             title="รูปภาพประกอบข่าวสาร / โปรโมชั่น"
             allowVideo={false}
             media={contentMedia}

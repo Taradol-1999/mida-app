@@ -4,7 +4,8 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { InputFormatError, parseNumericInput, type NumericField } from "@/lib/input-format";
-import type { LeadStatus, NewsCategory, Prisma, ProjectStatus, PropertyType } from "@/generated/prisma/client";
+import type { LeadStatus, NewsCategory, Prisma, ProjectStatus } from "@/generated/prisma/client";
+import { isPropertyType, projectPropertyTypes } from "@/lib/property-types";
 import { recordAdminActivity } from "@/lib/admin-activity";
 import { isUserRole } from "@/lib/user-roles";
 import { getSession, type SessionUser } from "@/lib/auth";
@@ -73,6 +74,14 @@ function dateValue(body: Record<string, unknown>, key: string) {
   const raw = value(body, key);
   return raw ? new Date(raw) : null;
 }
+function projectTypeFields(body: Record<string, unknown>) {
+  if (!("property_types" in body) && isPropertyType(body.property_type)) return { property_type: body.property_type };
+  const types = body.property_types;
+  if (!Array.isArray(types) || !types.length || !types.every(isPropertyType))
+    throw new InputFormatError("กรุณาเลือกประเภทโครงการอย่างน้อย 1 ประเภทจากรายการ");
+  const [primary, ...additional] = new Set(types);
+  return { property_type: primary, additional_property_types: additional };
+}
 function projectAddress(body: Record<string, unknown>) {
   const province = value(body, "province");
   const district = value(body, "district");
@@ -117,6 +126,7 @@ async function auditPayload(resource: Resource, id: string): Promise<Prisma.Inpu
           latitude: true,
           longitude: true,
           property_type: true,
+          additional_property_types: true,
           starting_price: true,
           status: true,
           is_featured: true,
@@ -269,8 +279,15 @@ async function listLeads(user: SessionUser) {
 
 async function list(resource: Resource, user: SessionUser) {
   switch (resource) {
-    case "projects":
-      return { rows: await prisma.project.findMany({ where: projectScope(user), orderBy: { updated_at: "desc" } }) };
+    case "projects": {
+      const projects = await prisma.project.findMany({ where: projectScope(user), orderBy: { updated_at: "desc" } });
+      return {
+        rows: projects.map(({ additional_property_types, ...row }) => ({
+          ...row,
+          property_types: projectPropertyTypes(row.property_type, additional_property_types),
+        })),
+      };
+    }
     case "house-types": {
       const rows = await prisma.houseType.findMany({
         where: projectContentScope(user),
@@ -512,7 +529,7 @@ export async function POST(request: Request, context: RouteContext) {
             subdistrict: address?.subdistrict,
             latitude: numberValue(body, "latitude"),
             longitude: numberValue(body, "longitude"),
-            property_type: value(body, "property_type") as PropertyType,
+            ...projectTypeFields(body),
             starting_price: numberValue(body, "starting_price"),
             status: value(body, "status") as ProjectStatus,
             is_featured: boolValue(body, "is_featured"),
@@ -678,7 +695,7 @@ export async function PATCH(request: Request, context: RouteContext) {
             subdistrict: address?.subdistrict,
             latitude: numberValue(body, "latitude"),
             longitude: numberValue(body, "longitude"),
-            property_type: value(body, "property_type") as PropertyType,
+            ...projectTypeFields(body),
             starting_price: numberValue(body, "starting_price"),
             status: value(body, "status") as ProjectStatus,
             is_featured: boolValue(body, "is_featured"),

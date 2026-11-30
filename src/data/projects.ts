@@ -11,6 +11,7 @@ export type Project = {
   latitude?: number | null;
   longitude?: number | null;
   type: "บ้านเดี่ยว" | "บ้านแฝด" | "ทาวน์โฮม" | "อาคารพาณิชย์";
+  types?: Project["type"][];
   price: string;
   startingPrice: number;
   status: "พร้อมอยู่" | "กำลังก่อสร้าง";

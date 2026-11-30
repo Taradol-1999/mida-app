@@ -111,6 +111,10 @@ export function AdminSidebar({ user, projects }: { user: SessionUser; projects: 
                   <i className="fa-solid fa-newspaper w-4" />
                   Blog เรื่องราวที่น่าสนใจ
                 </Link>
+                <Link href="/admin/activity-logs" className={menuClass("/admin/activity-logs")}>
+                  <i className="fa-solid fa-clock-rotate-left w-4" />
+                  ประวัติการใช้งานหลังบ้าน
+                </Link>
                 {user.role === "SUPER_ADMIN" && (
                   <Link href="/admin/users" className={menuClass("/admin/users")}>
                     <i className="fa-solid fa-users-gear w-4" />

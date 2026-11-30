@@ -67,6 +67,7 @@ model Project {
   subdistrict    String?           @db.VarChar(120)
   latitude       Decimal?          @db.Decimal(10, 7)
   longitude      Decimal?          @db.Decimal(10, 7)
+  additional_property_types Json?
   property_type  PropertyType
   starting_price Decimal?          @db.Decimal(12, 2)
   status         ProjectStatus     @default(CONSTRUCTION)

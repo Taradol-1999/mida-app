@@ -1,3 +1,4 @@
+import { projectPropertyTypes, propertyTypeLabels, propertyTypeTranslations } from "@/lib/property-types";
 import { notFound } from "next/navigation";
 import { ProjectMapTabs } from "@/components/project-map-tabs";
 import { projectLocationKey, projectLocationSchema } from "@/lib/project-location";
@@ -45,14 +46,6 @@ const emptySettings = {
   care_maintenance: null,
   care_common_area: null,
 };
-const projectType = (value: string) =>
-  value === "TOWNHOME"
-    ? "ทาวน์โฮม"
-    : value === "SEMI_DETACHED"
-      ? "บ้านแฝด"
-      : value === "COMMERCIAL"
-        ? "อาคารพาณิชย์"
-        : "บ้านเดี่ยว";
 function updateImages(value: unknown): NewsPromotionImage[] {
   if (!Array.isArray(value)) return [];
   return value.filter(
@@ -218,7 +211,10 @@ async function getProject(slug: string) {
       subdistrict: row.subdistrict,
       latitude: row.latitude === null ? null : Number(row.latitude),
       longitude: row.longitude === null ? null : Number(row.longitude),
-      type: projectType(row.property_type),
+      type: propertyTypeLabels[row.property_type],
+      types: projectPropertyTypes(row.property_type, row.additional_property_types).map(
+        (code) => propertyTypeLabels[code],
+      ),
       price: `${(Number(row.starting_price) / 1000000).toLocaleString("th-TH", { maximumFractionDigits: 3 })} ล้านบาท`,
       status: row.status === "READY" ? "พร้อมอยู่" : "กำลังก่อสร้าง",
       label: "MIDA PROPERTY",
@@ -443,6 +439,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <ProjectSectionTracker sectionIds={projectNavigation.map((item) => item.href.slice(1))} />
       <HeroImageSlider
         images={project.heroMedia}
+        propertyTypes={(project.types ?? [project.type]).map((type) => propertyTypeTranslations[type])}
         title={heroTitle}
         titleEn={heroTitleEn}
         description={heroDescription}

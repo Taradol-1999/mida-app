@@ -96,6 +96,7 @@ export type ProjectCountAggregateOutputType = {
   subdistrict: number
   latitude: number
   longitude: number
+  additional_property_types: number
   property_type: number
   starting_price: number
   status: number
@@ -180,6 +181,7 @@ export type ProjectCountAggregateInputType = {
   subdistrict?: true
   latitude?: true
   longitude?: true
+  additional_property_types?: true
   property_type?: true
   starting_price?: true
   status?: true
@@ -291,6 +293,7 @@ export type ProjectGroupByOutputType = {
   subdistrict: string | null
   latitude: runtime.Decimal | null
   longitude: runtime.Decimal | null
+  additional_property_types: runtime.JsonValue | null
   property_type: $Enums.PropertyType
   starting_price: runtime.Decimal | null
   status: $Enums.ProjectStatus
@@ -338,6 +341,7 @@ export type ProjectWhereInput = {
   subdistrict?: Prisma.StringNullableFilter<"Project"> | string | null
   latitude?: Prisma.DecimalNullableFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.DecimalNullableFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.JsonNullableFilter<"Project">
   property_type?: Prisma.EnumPropertyTypeFilter<"Project"> | $Enums.PropertyType
   starting_price?: Prisma.DecimalNullableFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus
@@ -371,6 +375,7 @@ export type ProjectOrderByWithRelationInput = {
   subdistrict?: Prisma.SortOrderInput | Prisma.SortOrder
   latitude?: Prisma.SortOrderInput | Prisma.SortOrder
   longitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  additional_property_types?: Prisma.SortOrderInput | Prisma.SortOrder
   property_type?: Prisma.SortOrder
   starting_price?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -408,6 +413,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   subdistrict?: Prisma.StringNullableFilter<"Project"> | string | null
   latitude?: Prisma.DecimalNullableFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.DecimalNullableFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.JsonNullableFilter<"Project">
   property_type?: Prisma.EnumPropertyTypeFilter<"Project"> | $Enums.PropertyType
   starting_price?: Prisma.DecimalNullableFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus
@@ -441,6 +447,7 @@ export type ProjectOrderByWithAggregationInput = {
   subdistrict?: Prisma.SortOrderInput | Prisma.SortOrder
   latitude?: Prisma.SortOrderInput | Prisma.SortOrder
   longitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  additional_property_types?: Prisma.SortOrderInput | Prisma.SortOrder
   property_type?: Prisma.SortOrder
   starting_price?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -473,6 +480,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   subdistrict?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   latitude?: Prisma.DecimalNullableWithAggregatesFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.DecimalNullableWithAggregatesFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.JsonNullableWithAggregatesFilter<"Project">
   property_type?: Prisma.EnumPropertyTypeWithAggregatesFilter<"Project"> | $Enums.PropertyType
   starting_price?: Prisma.DecimalNullableWithAggregatesFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusWithAggregatesFilter<"Project"> | $Enums.ProjectStatus
@@ -497,6 +505,7 @@ export type ProjectCreateInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -530,6 +539,7 @@ export type ProjectUncheckedCreateInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -563,6 +573,7 @@ export type ProjectUpdateInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -596,6 +607,7 @@ export type ProjectUncheckedUpdateInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -629,6 +641,7 @@ export type ProjectCreateManyInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -653,6 +666,7 @@ export type ProjectUpdateManyMutationInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -677,6 +691,7 @@ export type ProjectUncheckedUpdateManyInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -707,6 +722,7 @@ export type ProjectCountOrderByAggregateInput = {
   subdistrict?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
+  additional_property_types?: Prisma.SortOrder
   property_type?: Prisma.SortOrder
   starting_price?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -953,6 +969,7 @@ export type ProjectCreateWithoutHomepage_slotsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -985,6 +1002,7 @@ export type ProjectUncheckedCreateWithoutHomepage_slotsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1033,6 +1051,7 @@ export type ProjectUpdateWithoutHomepage_slotsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1065,6 +1084,7 @@ export type ProjectUncheckedUpdateWithoutHomepage_slotsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1097,6 +1117,7 @@ export type ProjectCreateWithoutUsersInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1129,6 +1150,7 @@ export type ProjectUncheckedCreateWithoutUsersInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1177,6 +1199,7 @@ export type ProjectUpdateWithoutUsersInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1209,6 +1232,7 @@ export type ProjectUncheckedUpdateWithoutUsersInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1241,6 +1265,7 @@ export type ProjectCreateWithoutHouse_typesInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1273,6 +1298,7 @@ export type ProjectUncheckedCreateWithoutHouse_typesInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1321,6 +1347,7 @@ export type ProjectUpdateWithoutHouse_typesInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1353,6 +1380,7 @@ export type ProjectUncheckedUpdateWithoutHouse_typesInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1385,6 +1413,7 @@ export type ProjectCreateWithoutFacilitiesInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1417,6 +1446,7 @@ export type ProjectUncheckedCreateWithoutFacilitiesInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1465,6 +1495,7 @@ export type ProjectUpdateWithoutFacilitiesInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1497,6 +1528,7 @@ export type ProjectUncheckedUpdateWithoutFacilitiesInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1529,6 +1561,7 @@ export type ProjectCreateWithoutPromotionsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1561,6 +1594,7 @@ export type ProjectUncheckedCreateWithoutPromotionsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1609,6 +1643,7 @@ export type ProjectUpdateWithoutPromotionsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1641,6 +1676,7 @@ export type ProjectUncheckedUpdateWithoutPromotionsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1673,6 +1709,7 @@ export type ProjectCreateWithoutNews_itemsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1705,6 +1742,7 @@ export type ProjectUncheckedCreateWithoutNews_itemsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1753,6 +1791,7 @@ export type ProjectUpdateWithoutNews_itemsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1785,6 +1824,7 @@ export type ProjectUncheckedUpdateWithoutNews_itemsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1817,6 +1857,7 @@ export type ProjectCreateWithoutLeadsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1849,6 +1890,7 @@ export type ProjectUncheckedCreateWithoutLeadsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1897,6 +1939,7 @@ export type ProjectUpdateWithoutLeadsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1929,6 +1972,7 @@ export type ProjectUncheckedUpdateWithoutLeadsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -1961,6 +2005,7 @@ export type ProjectCreateWithoutActivity_logsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -1993,6 +2038,7 @@ export type ProjectUncheckedCreateWithoutActivity_logsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -2041,6 +2087,7 @@ export type ProjectUpdateWithoutActivity_logsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -2073,6 +2120,7 @@ export type ProjectUncheckedUpdateWithoutActivity_logsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -2105,6 +2153,7 @@ export type ProjectCreateWithoutSettingsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -2137,6 +2186,7 @@ export type ProjectUncheckedCreateWithoutSettingsInput = {
   subdistrict?: string | null
   latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type: $Enums.PropertyType
   starting_price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.ProjectStatus
@@ -2185,6 +2235,7 @@ export type ProjectUpdateWithoutSettingsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -2217,6 +2268,7 @@ export type ProjectUncheckedUpdateWithoutSettingsInput = {
   subdistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  additional_property_types?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   property_type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
   starting_price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
@@ -2343,6 +2395,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   subdistrict?: boolean
   latitude?: boolean
   longitude?: boolean
+  additional_property_types?: boolean
   property_type?: boolean
   starting_price?: boolean
   status?: boolean
@@ -2379,6 +2432,7 @@ export type ProjectSelectScalar = {
   subdistrict?: boolean
   latitude?: boolean
   longitude?: boolean
+  additional_property_types?: boolean
   property_type?: boolean
   starting_price?: boolean
   status?: boolean
@@ -2391,7 +2445,7 @@ export type ProjectSelectScalar = {
   updated_at?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name_th" | "name_en" | "location" | "location_en" | "province" | "district" | "subdistrict" | "latitude" | "longitude" | "property_type" | "starting_price" | "status" | "is_featured" | "is_new" | "tags" | "description" | "description_en" | "created_at" | "updated_at", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name_th" | "name_en" | "location" | "location_en" | "province" | "district" | "subdistrict" | "latitude" | "longitude" | "additional_property_types" | "property_type" | "starting_price" | "status" | "is_featured" | "is_new" | "tags" | "description" | "description_en" | "created_at" | "updated_at", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Project$usersArgs<ExtArgs>
   settings?: boolean | Prisma.Project$settingsArgs<ExtArgs>
@@ -2430,6 +2484,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     subdistrict: string | null
     latitude: runtime.Decimal | null
     longitude: runtime.Decimal | null
+    additional_property_types: runtime.JsonValue | null
     property_type: $Enums.PropertyType
     starting_price: runtime.Decimal | null
     status: $Enums.ProjectStatus
@@ -2829,6 +2884,7 @@ export interface ProjectFieldRefs {
   readonly subdistrict: Prisma.FieldRef<"Project", 'String'>
   readonly latitude: Prisma.FieldRef<"Project", 'Decimal'>
   readonly longitude: Prisma.FieldRef<"Project", 'Decimal'>
+  readonly additional_property_types: Prisma.FieldRef<"Project", 'Json'>
   readonly property_type: Prisma.FieldRef<"Project", 'PropertyType'>
   readonly starting_price: Prisma.FieldRef<"Project", 'Decimal'>
   readonly status: Prisma.FieldRef<"Project", 'ProjectStatus'>

@@ -293,6 +293,7 @@ export function ProjectPopupManager({ projectId }: { projectId: string }) {
             <form onSubmit={save} className="mt-5">
               <fieldset disabled={busy} className="grid gap-5 disabled:opacity-60">
                 <BannerMediaUpload
+                  imageSizeHint="1080 × 1080 พิกเซล (1:1)"
                   title="รูป Popup โฆษณา"
                   single
                   allowVideo={false}

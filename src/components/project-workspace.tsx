@@ -1007,6 +1007,7 @@ export function ProjectWorkspace({
                     <div className="max-w-full">
                       <p className="text-sm font-semibold text-slate-700">ภาพแบบบ้าน</p>
                       <FileDropzone
+                        imageSizeHint="1600 × 900 พิกเซล (16:9)"
                         title="ลากและวางภาพแบบบ้านที่นี่"
                         hint="JPG, PNG, WEBP · ไม่เกิน 5 MB"
                         accept="image/jpeg,image/png,image/webp"
@@ -1045,6 +1046,7 @@ export function ProjectWorkspace({
                 {(section === "promotions" || section === "news" || section === "facilities") && (
                   <div className="mt-5">
                     <BannerMediaUpload
+                      imageSizeHint={section === "facilities" ? "1600 × 900 พิกเซล (16:9)" : "1600 × 800 พิกเซล (2:1)"}
                       title={section === "facilities" ? "รูปภาพสิ่งอำนวยความสะดวก" : "รูปภาพประกอบข่าวสาร / โปรโมชั่น"}
                       allowVideo={false}
                       media={contentMedia}
@@ -1169,6 +1171,7 @@ export function ProjectWorkspace({
               <div className="w-full">
                 <p className="text-sm font-semibold text-slate-700">ภาพแบบบ้าน</p>
                 <FileDropzone
+                  imageSizeHint="1600 × 900 พิกเซล (16:9)"
                   title="ลากและวางภาพแบบบ้านที่นี่"
                   hint="JPG, PNG, WEBP · ไม่เกิน 5 MB"
                   accept="image/jpeg,image/png,image/webp"

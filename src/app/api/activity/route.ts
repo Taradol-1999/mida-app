@@ -62,7 +62,10 @@ export async function POST(request: Request) {
 
   const user = await getSession();
   const path = parsed.data.path;
-  const area = path.startsWith("/admin") ? "ADMIN" : "PUBLIC";
+  const area = path === "/admin" || path.startsWith("/admin/") ? "ADMIN" : "PUBLIC";
+  if (area === "ADMIN" && !user) return NextResponse.json({ ok: false }, { status: 401 });
+  if ((area === "ADMIN") !== (parsed.data.action === "ADMIN_VIEW"))
+    return NextResponse.json({ ok: false }, { status: 400 });
   await prisma.activityLog.create({
     data: {
       area,

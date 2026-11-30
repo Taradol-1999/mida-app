@@ -23,6 +23,10 @@ function createPrismaClient() {
 // Development can retain a client generated before a schema change.
 const cachedPrisma = globalForPrisma.midaPrisma;
 export const prisma =
-  cachedPrisma?.midaBlogItem && cachedPrisma.houseType?.fields?.tour_360_url ? cachedPrisma : createPrismaClient();
+  cachedPrisma?.midaBlogItem &&
+  cachedPrisma.houseType?.fields?.tour_360_url &&
+  cachedPrisma.project?.fields?.additional_property_types
+    ? cachedPrisma
+    : createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.midaPrisma = prisma;

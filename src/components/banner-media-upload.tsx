@@ -11,6 +11,7 @@ import { AdminFeedback } from "@/components/admin-feedback";
 type BannerMedia = { id: string; name: string; mimeType: string; url: string };
 type Props = {
   title?: string;
+  imageSizeHint: string;
   allowVideo?: boolean;
   media: BannerMedia[];
   files: File[];
@@ -84,6 +85,7 @@ function PendingMediaPreviews({
 
 export function BannerMediaUpload({
   title = "",
+  imageSizeHint,
   allowVideo = true,
   media,
   files,
@@ -130,6 +132,7 @@ export function BannerMediaUpload({
           </div>
         </div>
         <FileDropzone
+          imageSizeHint={imageSizeHint}
           title={
             files.length ? "ไฟล์ที่เลือกรอการบันทึก" : single ? "ลากและวางไฟล์ที่นี่" : "ลากและวางไฟล์ที่นี่เพื่อเพิ่ม"
           }

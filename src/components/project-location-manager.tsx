@@ -99,6 +99,7 @@ export function ProjectLocationManager({ projectId }: { projectId: string }) {
             />
           </label>
           <BannerMediaUpload
+            imageSizeHint="ด้านยาว 2000 พิกเซล ตามสัดส่วนแผนที่ต้นฉบับ"
             title="รูปภาพแผนที่โครงการ"
             single
             allowVideo={false}

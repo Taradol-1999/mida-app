@@ -1,5 +1,6 @@
 "use client";
 
+import { propertyTypeLabels, type PropertyTypeCode } from "@/lib/property-types";
 import { AdminFeedback, useAdminFeedback } from "@/components/admin-feedback";
 
 import { BannerMediaUpload } from "@/components/banner-media-upload";
@@ -31,7 +32,7 @@ type Project = {
   subdistrict: string | null;
   latitude: number | string | null;
   longitude: number | string | null;
-  property_type: string;
+  property_types: PropertyTypeCode[];
   starting_price: number | string | null;
   status: string;
   is_featured: boolean;
@@ -77,7 +78,7 @@ const emptyForm: Form = {
   subdistrict: "",
   latitude: "",
   longitude: "",
-  property_type: "DETACHED_HOUSE",
+  property_types: ["DETACHED_HOUSE"],
   starting_price: "",
   status: "READY",
   is_featured: false,
@@ -147,7 +148,7 @@ export function ProjectEditor({
       subdistrict: project.subdistrict ?? "",
       latitude: project.latitude ?? "",
       longitude: project.longitude ?? "",
-      property_type: project.property_type,
+      property_types: project.property_types,
       starting_price: project.starting_price ?? "",
       status: project.status,
       is_featured: Boolean(project.is_featured),
@@ -212,6 +213,7 @@ export function ProjectEditor({
     setHomepage((current) => ({ ...current, [field]: value }));
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!form.property_types.length) return setMessage("กรุณาเลือกประเภทโครงการอย่างน้อย 1 ประเภท");
     if (isEditMode && (!editingId || !contactReady)) return;
     setBusy(true);
     const response = await fetch("/api/admin/projects", {
@@ -399,6 +401,7 @@ export function ProjectEditor({
                 <div className="min-w-0 w-full">
                   <p className="text-sm font-bold text-slate-700">ภาพปกโครงการ</p>
                   <FileDropzone
+                    imageSizeHint="1600 × 900 พิกเซล (16:9)"
                     title={coverBusy ? "กำลังอัปโหลด..." : "ลากและวางภาพปกที่นี่"}
                     hint="JPG, PNG, WEBP · ไม่เกิน 5 MB"
                     accept="image/jpeg,image/png,image/webp"
@@ -439,15 +442,33 @@ export function ProjectEditor({
               <Input required value={form.slug} onChange={(event) => setField("slug", event.target.value)} />
             </label>
 
-            <label className="text-sm font-semibold text-slate-700">
-              ประเภทโครงการ
-              <Select value={form.property_type} onChange={(event) => setField("property_type", event.target.value)}>
-                <option value="DETACHED_HOUSE">บ้านเดี่ยว</option>
-                <option value="SEMI_DETACHED">บ้านแฝด</option>
-                <option value="TOWNHOME">ทาวน์โฮม</option>
-                <option value="COMMERCIAL">อาคารพาณิชย์</option>
-              </Select>
-            </label>
+            <fieldset>
+              <legend className="text-sm font-semibold text-slate-700">
+                ประเภทโครงการ (เลือกได้หลายประเภท) <span className="text-rose-600">*</span>
+              </legend>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                {Object.entries(propertyTypeLabels).map(([key, label]) => {
+                  const code = key as PropertyTypeCode;
+                  return (
+                    <label key={code} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={form.property_types.includes(code)}
+                        onChange={(event) =>
+                          setField(
+                            "property_types",
+                            event.target.checked
+                              ? [...form.property_types, code]
+                              : form.property_types.filter((type) => type !== code),
+                          )
+                        }
+                      />
+                      {label}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
             <label className="text-sm font-semibold text-slate-700">
               ราคาเริ่มต้น (บาท)
               <Input
@@ -572,6 +593,7 @@ export function ProjectEditor({
               </div>
               <div className="mt-6">
                 <BannerMediaUpload
+                  imageSizeHint="1920 × 1080 พิกเซล (16:9)"
                   title="รูปภาพ/วิดีโอ banner หน้าโครงการ"
                   compact
                   media={heroImages}

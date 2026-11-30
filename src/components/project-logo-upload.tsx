@@ -78,6 +78,7 @@ export function ProjectLogoUpload({ projectId }: { projectId: string }) {
         <p className="text-sm font-bold text-slate-700">โลโก้โครงการ</p>
         <p className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP · ไม่เกิน 5 MB</p>
         <FileDropzone
+          imageSizeHint="ด้านยาว 600 พิกเซล ตามสัดส่วนโลโก้ต้นฉบับ"
           title={busy ? "กำลังดำเนินการ…" : "ลากและวางโลโก้ที่นี่"}
           hint="JPG, PNG, WEBP · ไม่เกิน 5 MB"
           accept="image/jpeg,image/png,image/webp"

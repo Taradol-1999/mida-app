@@ -69,8 +69,9 @@ function PortraitUpload({
   return (
     <div>
       <FileDropzone
+        imageSizeHint="1200 × 1600 พิกเซล (3:4) หรือ 1200 × 1500 พิกเซล (4:5)"
         title="ลากและวางรูปภาพที่นี่"
-        hint="JPG, PNG, WEBP · ไม่เกิน 5 MB · แนะนำ 3:4 หรือ 4:5"
+        hint="JPG, PNG, WEBP · ไม่เกิน 5 MB"
         accept="image/jpeg,image/png,image/webp"
         disabled={disabled}
         fileName={file?.name}
@@ -351,6 +352,7 @@ export function MidaLivingManager({ blog = false }: { blog?: boolean }) {
               <div className="md:col-span-2">
                 {blog ? (
                   <BannerMediaUpload
+                    imageSizeHint="1600 × 900 พิกเซล (16:9)"
                     title="รูปภาพประกอบบทความ"
                     allowVideo={false}
                     media={blogMedia}

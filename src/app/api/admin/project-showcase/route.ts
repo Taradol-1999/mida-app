@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { recordAdminActivity } from "@/lib/admin-activity";
 import { getSession } from "@/lib/auth";
 import { canAccessProject } from "@/lib/project-access";
 import { prisma } from "@/lib/prisma";
@@ -43,6 +44,13 @@ export async function PUT(request: Request) {
     where: { content_key: showcaseKey(projectId) },
     create: { content_key: showcaseKey(projectId), title: data.title, body: JSON.stringify(data) },
     update: { title: data.title, body: JSON.stringify(data) },
+  });
+  await recordAdminActivity({
+    request,
+    user,
+    action: "UPDATE_PROJECT_SHOWCASE",
+    projectId: projectId,
+    detail: `แก้ไขจุดเด่นทำเลโครงการ ${data.title}`,
   });
   return NextResponse.json({ ok: true });
 }

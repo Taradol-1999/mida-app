@@ -154,6 +154,7 @@ export function ProjectShowcaseManager({ projectId }: { projectId: string }) {
             })}
           </div>
           <BannerMediaUpload
+            imageSizeHint="1600 × 1000 พิกเซล (16:10)"
             title="รูปภาพทำเลโครงการ"
             hideEmptyState
             allowVideo={false}

@@ -32,6 +32,7 @@ function HeroVideo({ src, alt, active, onEnded }: { src: string; alt: string; ac
 
 export function HeroImageSlider({
   images,
+  propertyTypes,
   title,
   titleEn,
   description,
@@ -46,6 +47,7 @@ export function HeroImageSlider({
   variant = "default",
 }: {
   images: HeroMedia[];
+  propertyTypes?: { th: string; en: string }[];
   title: string;
   titleEn?: string | null;
   description: string;
@@ -165,6 +167,18 @@ export function HeroImageSlider({
           >
             {t({ th: title, en: titleEn ?? "" })}
           </h1>
+          {propertyTypes && propertyTypes.length > 0 && (
+            <ul aria-label={t({ th: "ประเภทโครงการ", en: "Property types" })} className="mt-3 flex flex-wrap gap-2">
+              {propertyTypes.map((type) => (
+                <li
+                  key={type.th}
+                  className="rounded-full border border-white/40 bg-brand-overlay/70 px-3 py-1 text-sm text-white"
+                >
+                  {t(type)}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-100 drop-shadow sm:mt-6 sm:text-lg sm:leading-8">
             {t({ th: description, en: descriptionEn ?? "" })}
           </p>

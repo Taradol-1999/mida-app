@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-const typeLabels = {
-  DETACHED_HOUSE: "บ้านเดี่ยว",
-  TOWNHOME: "ทาวน์โฮม",
-  SEMI_DETACHED: "บ้านแฝด",
-  COMMERCIAL: "อาคารพาณิชย์",
-} as const;
+import { projectPropertyTypes, propertyTypeLabels } from "@/lib/property-types";
 
 export async function GET() {
   const projects = await prisma.project.findMany({
@@ -35,7 +30,10 @@ export async function GET() {
       subdistrict: project.subdistrict,
       latitude: project.latitude === null ? null : Number(project.latitude),
       longitude: project.longitude === null ? null : Number(project.longitude),
-      type: typeLabels[project.property_type],
+      type: propertyTypeLabels[project.property_type],
+      types: projectPropertyTypes(project.property_type, project.additional_property_types).map(
+        (code) => propertyTypeLabels[code],
+      ),
       price: `${((Number(project.starting_price) || 0) / 1_000_000).toLocaleString("th-TH", { maximumFractionDigits: 3 })} ล้านบาท`,
       startingPrice: project.starting_price === null ? null : Number(project.starting_price),
       status: project.status === "READY" ? "พร้อมอยู่" : "กำลังก่อสร้าง",
